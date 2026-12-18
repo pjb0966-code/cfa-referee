@@ -928,10 +928,14 @@ function vBoard(){
 
 /* 담당자: 심판 명단 */
 const joinReqs=()=>Object.entries(profiles).filter(([u,p])=>p.req&&!p.sample&&!valid(u));
+const isAdmRid=rid=>{const u=uidOf(rid);return !!u&&adminsL.some(a=>a.uid===u)};
+function admGrantRow(r){const u=uidOf(r.id);
+  if(!u)return `<p class="muted" style="margin:10px 0 0">담당자 권한: 이 분이 앱에 <b>심판으로 한 번 로그인</b>하면 여기서 권한을 줄 수 있습니다.</p>`;
+  return `<div class="row" style="margin-top:10px">${isAdmRid(r.id)?`<span class="tag b">담당자</span><button class="sm dan" data-act="admdel" data-id="${esc(u)}">담당자 권한 빼기</button>`:`<button class="sm" data-act="admgive" data-id="${esc(r.id)}">담당자 권한 주기</button><span class="muted">이름+연락처+PIN 로그인 그대로 담당자 화면을 쓸 수 있게 됩니다</span>`}</div>`}
 function vAdmins(){const me2=CFA_FB.user()?.uid;
-  return `<div class="box jreq"><h3 style="margin-top:0">담당자 관리 ${adminReqL.length?`<span class="tag r">요청 ${adminReqL.length}</span>`:''}</h3><p class="muted" style="margin-top:0">새 담당자는 앱 첫 화면 ‘담당자 로그인’에서 자기 이메일로 가입하면 여기에 요청이 뜹니다. 승인하면 담당자 화면을 쓸 수 있습니다.</p>
+  return `<div class="box jreq"><h3 style="margin-top:0">담당자 관리 ${adminReqL.length?`<span class="tag r">요청 ${adminReqL.length}</span>`:''}</h3><p class="muted" style="margin-top:0">담당자를 추가하는 방법은 두 가지입니다. ① 아래 명단에서 그분 ‘수정’ → <b>담당자 권한 주기</b> (그분이 심판으로 한 번 로그인한 뒤) ② 그분이 첫 화면 ‘담당자 로그인’에서 이메일로 가입하면 여기에 요청이 뜨고 승인합니다.</p>
   ${adminReqL.map(r=>`<div class="jrow"><div><b>${esc(r.email||'')}</b> <span class="muted">요청</span></div><button class="pri sm" data-act="admok" data-id="${esc(r.uid)}">승인</button><button class="sm" data-act="admno" data-id="${esc(r.uid)}">거절</button></div>`).join('')}
-  ${adminsL.map(a=>`<div class="jrow"><div><b>${esc(a.email||'')}</b> <span class="muted">${a.owner?'최고 관리자':'담당자'}${a.uid===me2?' · 나':''}</span></div>${a.owner||a.uid===me2?'':`<button class="sm dan" data-act="admdel" data-id="${esc(a.uid)}">권한 빼기</button>`}</div>`).join('')}</div>`}
+  ${adminsL.map(a=>`<div class="jrow"><div><b>${esc(a.name||a.email||'')}</b> <span class="muted">${a.owner?'최고 관리자':'담당자'}${a.uid===me2?' · 나':''}</span></div>${a.owner||a.uid===me2?'':`<button class="sm dan" data-act="admdel" data-id="${esc(a.uid)}">권한 빼기</button>`}</div>`).join('')}</div>`}
 function vRefs(){
   const t=tally(null,ui.year),q=ui.q.trim();
   const list=sortedRoster().filter(r=>!q||r.name.includes(q)||(r.memo||'').includes(q)||digits(r.phone).includes(digits(q)||'#'));
@@ -963,8 +967,8 @@ function vRefs(){
     <label>이름<input id="e-name" value="${esc(r.name)}"></label><label>급수<select id="e-grade">${[1,2,3,4,5].map(g=>`<option value="${g}" ${+r.grade===g?'selected':''}>${g}급</option>`).join('')}</select></label>
     <label>연락처<input id="e-phone" inputmode="tel" value="${esc(r.phone)}"></label>
     <label>비고<input id="e-memo" value="${esc(r.memo)}"></label><label>상태<select id="e-off"><option value="">활동</option><option value="1" ${r.off?'selected':''}>휴식 (배정 제외)</option></select></label></div>
-    <div class="row" style="margin-top:8px"><button class="pri" data-act="saveref" data-id="${esc(r.id)}">저장</button><button data-act="canceledit">취소</button><button class="dan" data-act="${ui.del===r.id?'delref2':'delref'}" data-id="${esc(r.id)}">${ui.del===r.id?'정말 뺄까요?':'명단에서 빼기'}</button></div></td></tr>`
-  :`<tr><td><b>${esc(r.name)}</b>${r.off?' <span class="tag r">휴식</span>':''}${r.memo?`<div class="muted">${esc(r.memo)}</div>`:''}</td><td>${esc(r.grade)}급</td><td>${esc(r.phone)}</td><td>${uidOf(r.id)?'<span class="tag g">연결</span>':'<span class="muted">미연결</span>'}</td><td class="n"><span class="scnt${(t[r.id]?.n||0)?'':' z'}">${t[r.id]?.n||0}회</span></td><td><button class="sm" data-act="edit" data-id="${esc(r.id)}">수정</button></td></tr>`).join('')}
+    <div class="row" style="margin-top:8px"><button class="pri" data-act="saveref" data-id="${esc(r.id)}">저장</button><button data-act="canceledit">취소</button><button class="dan" data-act="${ui.del===r.id?'delref2':'delref'}" data-id="${esc(r.id)}">${ui.del===r.id?'정말 뺄까요?':'명단에서 빼기'}</button></div>${FB?admGrantRow(r):''}</td></tr>`
+  :`<tr><td><b>${esc(r.name)}</b>${r.off?' <span class="tag r">휴식</span>':''}${FB&&isAdmRid(r.id)?' <span class="tag b">담당자</span>':''}${r.memo?`<div class="muted">${esc(r.memo)}</div>`:''}</td><td>${esc(r.grade)}급</td><td>${esc(r.phone)}</td><td>${uidOf(r.id)?'<span class="tag g">연결</span>':'<span class="muted">미연결</span>'}</td><td class="n"><span class="scnt${(t[r.id]?.n||0)?'':' z'}">${t[r.id]?.n||0}회</span></td><td><button class="sm" data-act="edit" data-id="${esc(r.id)}">수정</button></td></tr>`).join('')}
   </tbody></table>${list.length?'':'<p class="muted">명단이 비어 있습니다.</p>'}`;
   return h;
 }
@@ -1131,6 +1135,7 @@ function act(a,id,el){
         if(admin){setEntered('admin');ui.view='admin';ui.tab='events';ui.ev=null;fbWatchAdmins();render();toast('담당자로 입장했습니다')}else{await CFA_FB.requestAdmin();render()}})();return}
     case'gpwreset':{if(!FB)return;gE=($('#g-email')?.value||'').trim();if(!gE){gateErr='이메일을 먼저 입력해 주세요.';render();return}CFA_FB.resetPw(gE).then(()=>toast('비밀번호 재설정 메일을 보냈습니다')).catch(()=>toast('메일을 보내지 못했습니다. 이메일을 확인해 주세요'));return}
     case'admok':{const r=adminReqL.find(x=>x.uid===id);if(!r)return;CFA_FB.approveAdmin(id,r.email).then(()=>toast(r.email+' 님을 담당자로 추가했습니다'));return}
+    case'admgive':{const r=roster[id],u=uidOf(id);if(!r||!u)return;CFA_FB.grantAdmin(u,r.name).then(()=>toast(r.name+' 님에게 담당자 권한을 주었습니다'),()=>toast('권한을 주지 못했습니다'));return}
     case'admno':CFA_FB.rejectAdmin(id).then(()=>toast('요청을 거절했습니다'));return;
     case'admdel':{if(id===CFA_FB.user()?.uid){toast('본인 권한은 뺄 수 없습니다');return}CFA_FB.removeAdmin(id).then(()=>toast('담당자 권한을 뺐습니다'));return}
     case'gadmin':if(!admin)return;fbWatchAdmins();setEntered('admin');ui.view='admin';ui.tab='events';ui.ev=null;break;
@@ -1211,7 +1216,7 @@ async function boot(){
     listenDoc('resp/'+me,'resp',v=>{const ch=JSON.stringify(v)!==JSON.stringify(resps[me]??null);if(v)resps[me]=v;else delete resps[me];return ch});
   }
   const w=setInterval(()=>{if(mode!=='loading'){clearTimeout(lt);clearInterval(w)}},300);
-  if(FB&&admin&&entered==='admin')fbWatchAdmins();
+  if(FB&&admin)fbWatchAdmins();
   render();
 }
 boot();

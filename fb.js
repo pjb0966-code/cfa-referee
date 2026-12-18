@@ -44,6 +44,7 @@
     listenAdminReqs(cb){return fs.collection('adminReq').onSnapshot(s=>cb(s.docs.map(d=>({uid:d.id,...d.data()}))),()=>cb([]))},
     listenAdmins(cb){return fs.collection('admins').onSnapshot(s=>cb(s.docs.map(d=>({uid:d.id,...d.data()}))),()=>cb([]))},
     async approveAdmin(uid,email){await fs.doc('admins/'+uid).set({email,at:Date.now()});await fs.doc('adminReq/'+uid).delete()},
+    async grantAdmin(uid,name){await fs.doc('admins/'+uid).set({name,at:Date.now()})},
     async rejectAdmin(uid){await fs.doc('adminReq/'+uid).delete()},
     async removeAdmin(uid){await fs.doc('admins/'+uid).delete()},
     signOut:()=>auth.signOut()
