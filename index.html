@@ -351,7 +351,13 @@ function ready(changed){
 }
 let dirty=false;
 const busyField=()=>{const a=document.activeElement;return a&&$('#app').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='file'};
-function soft(){if(busyField()){dirty=true;return}render()}
+function soft(){if(busyField()){const a=document.activeElement;
+    // 입력 중인 양식(대회 정보·배정표·수정칸)은 그대로 두고, 그 밖의 칸이면 화면을 새로 그린 뒤 커서를 되돌립니다
+    if(!a.id||/^(i-|e-|n-|p-|g-|jg-)/.test(a.id)||a.closest('table.grid,.vrow')){dirty=true;return}
+    const id=a.id,v=a.value,st=a.selectionStart,en=a.selectionEnd;render();const b=document.getElementById(id);
+    if(b){if(b.value!==v)b.value=v;b.focus();try{b.setSelectionRange(st,en)}catch(e){}}return}
+  render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='db'&&!busyField()){dirty=false;render()}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!busyField()){dirty=false;render()}},60));
 
 /* ---------- 명단·연결 ---------- */
