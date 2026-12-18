@@ -367,6 +367,8 @@ function autoLink(){
     if(r&&p.rid!==r.id){p.rid=r.id;put('profiles/'+u,p)}
   }
 }
+function qSearch(el){ui.q=el.value;const p=el.selectionStart;render();const q=$('#q');if(q){q.focus();q.setSelectionRange(p,p)}}
+document.addEventListener('compositionend',e=>{if(e.target.id==='q')qSearch(e.target)});
 const myRid=()=>profiles[me]?.rid||'';
 const sortedRoster=()=>Object.values(roster).sort((a,b)=>(+a.grade||5)-(+b.grade||5)||a.name.localeCompare(b.name,'ko'));
 
@@ -1187,7 +1189,7 @@ document.addEventListener('change',async e=>{
   if(el.dataset.opt){ui[el.dataset.opt]=el.checked;render();return}
 });
 document.addEventListener('input',e=>{
-  if(e.target.id==='q'){ui.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');if(q){q.focus();q.setSelectionRange(p,p)}}
+  if(e.target.id==='q'){if(e.isComposing)return;qSearch(e.target)}
 });
 
 /* ---------- 시작 ---------- */
