@@ -280,7 +280,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261219112355';
+window.APP_VER='20261219112749';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -796,8 +796,8 @@ const isMine=(e,rid)=>!!rid&&!!e.final&&(e.final.ids||[]).includes(rid);
 const boardCount=()=>Object.values(events).filter(e=>e.status==='final'&&e.final&&!seen['f'+e.id+(e.final.at||'')]&&(ui.view!=='ref'||isMine(e,myRid()))).length;
 
 var navStack=[],lastNav=null,restoring=false,hasHist=false;
-const navKey=()=>JSON.stringify([ui.view,ui.tab,ui.ev||'',ui.sub||'']);
-function goBack(){const p=navStack.pop();if(!p)return;const [v,t,e,s2]=JSON.parse(p);ui.view=v;ui.tab=t;ui.ev=e&&events[e]?e:null;ui.sub=s2||'info';ui.del=null;draft=null;restoring=true;render();scrollTo(0,0)}
+const navKey=()=>JSON.stringify([ui.view,ui.tab,ui.ev||'',ui.sub||'',ui.evOpen||'',ui.natOpen||'',ui.nat||'']);
+function goBack(){const p=navStack.pop();if(!p)return;const [v,t,e,s2,eo,no,na]=JSON.parse(p);ui.view=v;ui.tab=t;ui.ev=e&&events[e]?e:null;ui.sub=s2||'info';ui.evOpen=eo||null;ui.natOpen=no||null;ui.nat=na&&nats[na]?na:null;ui.natPick=null;ui.del=null;draft=null;restoring=true;render();scrollTo(0,0)}
 window.addEventListener('popstate',()=>{if(navStack.length)goBack()});
 function render(){
   if(mode==='db'){const k=navKey();if(lastNav&&k!==lastNav&&!restoring){navStack.push(lastNav);if(navStack.length>60)navStack.shift();try{history.pushState({cfa:navStack.length},'');hasHist=true}catch(e){hasHist=false}}lastNav=k;restoring=false}
@@ -1225,7 +1225,7 @@ function vNatRef(){const rid=myRid(),L=natF(natList());
   hero('전국대회','대회명을 누르면 내용이 보여요. 요청하기를 누르고 참석할 수 있는 날짜를 골라 주세요.');
   if(!natList().length)return '<p class="muted">올라온 전국대회가 없습니다.</p>';
   if(!L.length)return natTabs()+'<p class="muted">이 구분에 올라온 대회가 없습니다.</p>';
-  return natTabs()+'<div class="nlist">'+L.map(n=>{const mine=natAns(n.id,me),c=rid&&n.conf?.[rid],op=n.status==='open',ds=dates(n),open=ui.natOpen===n.id;
+  const one=L.find(n=>n.id===ui.natOpen);return (one?'':natTabs())+'<div class="nlist">'+(one?[one]:L).map(n=>{const mine=natAns(n.id,me),c=rid&&n.conf?.[rid],op=n.status==='open',ds=dates(n),open=ui.natOpen===n.id;
     const tag=c?'<span class="tag g">참가 확정</span>':mine.length?'<span class="tag b">요청함</span>':op?'<span class="tag y">신청 중</span>':'<span class="tag">마감</span>';
     let body='';
     if(open){const per=`${esc(fMD(ds[0]||''))}${ds.length>1?' ~ '+esc(fMD(ds.slice(-1)[0])):''} (${ds.length}일)`;
@@ -1272,7 +1272,8 @@ function vInbox(){
   const seenNag=e=>{try{return localStorage.getItem('nag:'+e.id)===e.nagAt}catch(_){return false}};
   const nags=list.filter(e=>e.nagAt&&!respOf(e.id,me)&&!closed(e)&&!seenNag(e));
   const urg=list.filter(e=>e.urgent&&!respOf(e.id,me)&&!closed(e));
-  return `${urg.map(e=>`<div class="nagbox urgb"><div><b>🚨 긴급 배정 요청</b><p>‘${esc(DN(e))}’ ${esc(dates(e).map(fMD).join(', '))}${e.venue?' · '+esc(e.venue):''}<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> · 가능하면 바로 수락해 주세요.</p></div></div>`).join('')}${nags.filter(e=>!e.urgent).map(e=>`<div class="nagbox"><div><b>⚠ 응답 독촉</b><p>‘${esc(DN(e))}’ 응답이 아직 없습니다.<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> 전에 수락 · 시간 조정 · 거절 중 하나를 눌러 주세요.</p></div><button class="sm" data-act="nagok" data-id="${esc(e.id)}" data-v="${esc(e.nagAt)}">확인</button></div>`).join('')}${list.length?`<div class="list">${list.map(vAsk).join('')}</div>`:'<div class="pan">응답할 대회가 없습니다. 새 대회가 올라오면 여기에 표시됩니다.</div>'}
+  const one1=list.some(e=>e.id===ui.evOpen);
+  return `${one1?'':urg.map(e=>`<div class="nagbox urgb"><div><b>🚨 긴급 배정 요청</b><p>‘${esc(DN(e))}’ ${esc(dates(e).map(fMD).join(', '))}${e.venue?' · '+esc(e.venue):''}<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> · 가능하면 바로 수락해 주세요.</p></div></div>`).join('')}${(one1?[]:nags).filter(e=>!e.urgent).map(e=>`<div class="nagbox"><div><b>⚠ 응답 독촉</b><p>‘${esc(DN(e))}’ 응답이 아직 없습니다.<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> 전에 수락 · 시간 조정 · 거절 중 하나를 눌러 주세요.</p></div><button class="sm" data-act="nagok" data-id="${esc(e.id)}" data-v="${esc(e.nagAt)}">확인</button></div>`).join('')}${list.length?`<div class="list">${(list.some(e=>e.id===ui.evOpen)?list.filter(e=>e.id===ui.evOpen):list).map(vAsk).join('')}</div>`:'<div class="pan">응답할 대회가 없습니다. 새 대회가 올라오면 여기에 표시됩니다.</div>'}
   ${visible().some(e=>e.status==='final')?`<p class="muted" style="margin-top:16px">최종 배정이 나온 대회는 ‘최종 배정 게시판’에서 볼 수 있습니다.</p>`:''}`;
 }
 function vAsk(e){
@@ -1338,8 +1339,8 @@ function act(a,id,el){
     case'natdel2':{const n=nats[ui.nat];if(!n)return;delete nats[n.id];put('events/'+n.id,null);ui.nat=null;ui.del=null;toast('지웠습니다');break}
     case'natcopy':{const n=nats[ui.nat];if(!n)return;let t=`[전국대회 참석 가능] ${DN(n)}\n`;for(const d of dates(n)){const rs=Object.keys(resps).filter(u=>natAns(n.id,u).includes(d)).map(u=>profiles[u]?.rid).filter(Boolean);t+=`※ ${fMD(d)}: ${rs.map(r=>`${nm(r)}(${R(r)?.grade||''}급)`).join(', ')||'없음'}\n`}copyText(t,'참석 가능 명단을 복사했습니다');return}
     case'yr':ui.year=String(+ui.year+(+id));render();break;
-    case'evtog':ui.evOpen=ui.evOpen===id?null:id;break;
-    case'nattog':ui.natOpen=ui.natOpen===id?null:id;ui.natPick=null;break;
+    case'evtog':if(ui.evOpen===id&&navStack.length&&JSON.parse(navStack[navStack.length-1])[4]===''){if(hasHist)history.back();else goBack();return}ui.evOpen=ui.evOpen===id?null:id;scrollTo(0,0);break;
+    case'nattog':if(ui.natOpen===id&&navStack.length&&JSON.parse(navStack[navStack.length-1])[5]===''){if(hasHist)history.back();else goBack();return}ui.natOpen=ui.natOpen===id?null:id;ui.natPick=null;scrollTo(0,0);break;
     case'natpick':ui.natPick=id;ui.natDraft=[...natAns(id,me)];break;
     case'natedit':ui.natEdit=ui.nat;break;
     case'natecancel':ui.natEdit=null;break;
