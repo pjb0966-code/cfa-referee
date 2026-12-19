@@ -346,10 +346,11 @@ function saveRoster(){put('roster/all',{items:roster});clearTimeout(rosterT);ros
   keymap=map;pubKeys();
 },300)}
 // 심판 화면 '회원 명단'용 공개 목록 (이름·급수, 설정하면 연락처)
-const PHONE_OK=true;const phOn=()=>PHONE_OK&&keyDoc.ph!==false;
+const PHONE_OK=true;const phOn=()=>PHONE_OK&&keyDoc.phOff!==true;
+function tryPub(){if(FB&&admin&&window.__kl&&!window.__kp&&Object.keys(roster).length&&Object.keys(keymap).length){window.__kp=1;setTimeout(()=>pubKeys(),800)}}
 function pubKeys(ph){const show=PHONE_OK&&(ph??phOn());
   const members=sortedRoster().filter(r=>!r.off&&!r.sample).map(r=>show?{n:r.name,g:+r.grade||'',p:r.phone||''}:{n:r.name,g:+r.grade||''});
-  const doc={map:keymap,members,ph:show};if(JSON.stringify(doc)!==JSON.stringify(keyDoc)){keyDoc=doc;put('keys/all',doc)}}
+  const doc={map:keymap,members,ph:show,...(show?{}:{phOff:true})};if(JSON.stringify(doc)!==JSON.stringify(keyDoc)){keyDoc=doc;put('keys/all',doc)}}
 function listenCol(col){
   db.collection(col).onSnapshot(snap=>{
     if(snap.metadata?.fromCache&&!snap.docs.length&&!loaded[col])return;
@@ -1365,8 +1366,8 @@ async function boot(){
   listenCol('events');
   if(admin){
     listenCol('profiles');listenCol('resp');
-    listenDoc('roster/all','roster',v=>{const o=v?.items||{};const ch=JSON.stringify(o)!==JSON.stringify(roster);roster=o;return ch});
-    listenDoc('keys/all','keys',v=>{keymap=v?.map||{};keyDoc=v||{};return false});
+    listenDoc('roster/all','roster',v=>{const o=v?.items||{};const ch=JSON.stringify(o)!==JSON.stringify(roster);roster=o;tryPub();return ch});
+    listenDoc('keys/all','keys',v=>{keymap=v?.map||{};keyDoc=v||{};window.__kl=1;tryPub();return false});
     window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
   }else{
     listenDoc('profiles/'+me,'profiles',v=>{const ch=JSON.stringify(v)!==JSON.stringify(profiles[me]??null);if(v)profiles[me]=v;else delete profiles[me];return ch});
