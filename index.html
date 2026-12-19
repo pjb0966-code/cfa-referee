@@ -260,7 +260,7 @@ button.urg{background:#c8102e;color:#fff;border-color:#c8102e;font-weight:700}.u
 .natconf{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.nch,.ncr{display:grid;grid-template-columns:1fr 44px repeat(3,60px);gap:6px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}.nch{background:#f5f7fb;font-size:13px;color:#5b6475;font-weight:600}.ncr:last-child{border-bottom:0}.ncr input.ncn{width:58px;text-align:center;padding:6px}.ncr small{color:#8a94a6}
 .natpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.natpick h4{margin:0 0 4px}.ndps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ndp{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;cursor:pointer}.ndp.on{background:#1c3a8a;border-color:#1c3a8a;color:#fff;font-weight:700}
 .myrec{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:10px}.mr{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}.mr:last-child{border-bottom:0}.mrn{font-weight:600}.mr .tg{font-size:11px;background:#fff1e6;color:#b45309;border-radius:6px;padding:1px 6px;margin-left:6px}.mrn{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:0 0 auto;max-width:42%}.mr small{color:#5b6475;font-size:12px}
-.yrh{display:flex;align-items:center;gap:8px}.yb{padding:2px 12px!important;font-size:18px;min-height:0}.autof{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f2f6ff;border:1.5px dashed #9fb4e8;border-radius:14px;padding:12px 14px;margin-bottom:12px}.afbtn{display:inline-flex;align-items:center;background:#1c3a8a;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;margin:0}.autof .muted{flex:1 1 220px;font-size:13px}</style>
+.yrh{display:flex;align-items:center;gap:8px}.yb{padding:2px 12px!important;font-size:18px;min-height:0}.autof{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f2f6ff;border:1.5px dashed #9fb4e8;border-radius:14px;padding:12px 14px;margin-bottom:12px}.afbtn{display:inline-flex;align-items:center;background:#1c3a8a;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;margin:0}.autof .muted{flex:1 1 220px;font-size:13px}.natreq{display:block;width:100%;margin-top:12px;padding:13px;border-radius:12px;border:1.5px solid #1c3a8a;background:#fff;color:#1c3a8a;font-weight:800;font-size:15px;cursor:pointer}.natreq.on{background:#1c3a8a;color:#fff}.autof.imp{margin:0 0 14px}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d1b4f">
@@ -528,30 +528,49 @@ let xlsxP=null;
 
 // ── 전국대회 자동 채우기 (엑셀 · 이미지 글자 읽기) ──
 const pad2=n=>String(n).padStart(2,'0');
+const NY=t=>+((/20\d\d/.exec(t)||[])[0]||new Date().getFullYear());
+const mkD=(y,m,d)=>(+m>=1&&+m<=12&&+d>=1&&+d<=31)?`${y}-${pad2(m)}-${pad2(d)}`:'';
+function rangeIn(str,Y0){const full=/(20\d\d)\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?/g;full.lastIndex=0;let m=full.exec(str);let y,mo,s1;
+  if(m){y=m[1];mo=m[2];s1=mkD(y,m[2],m[3])}else{const k=/(?<![\d.])(\d{1,2})\s*[.월/]\s*(\d{1,2})\s*일?(?![\d])/.exec(str);if(!k)return null;y=Y0;mo=k[1];s1=mkD(y,k[1],k[2]);m={index:k.index,0:k[0]}}
+  if(!s1)return null;const rest=str.slice(m.index+m[0].length);
+  const t=/^\s*(?:\([^)]*\))?\s*[~-]\s*(?:(20\d\d)\s*[.\-/년]\s*)?(?:(\d{1,2})\s*[.\-/월]\s*)?(\d{1,2})\s*일?(?:\s*\([^)]*\))?/.exec(rest);
+  let e1=s1,len=m[0].length;if(t){e1=mkD(t[1]||y,t[2]||mo,t[3])||s1;if(e1<s1)e1=mkD(+y+1,t[2]||mo,t[3])||s1;len+=t[0].length}
+  return {s:s1,e:e1,i:m.index,len}}
+const DIVOF=T=>/초등|유소년|U-?1[0-2]\b/.test(T)?'초등부':/중등|중학|U-?1[45]\b/.test(T)?'중등부':/고등|고교|U-?1[78]\b/.test(T)?'고등부':/동호인|생활체육|클럽리그|일반부|K7|디비전/.test(T)?'동호인':'';
+const cleanNm=x=>(x||'').replace(/^\s*(?:\d{1,2}\s*[.)]\s+|[-·•|]\s*)/,'').replace(/^[「『\["']+|[」』\]"']+$/g,'').replace(/[\s|,·:-]+$/,'').trim();
 function natParse(text){
   const T=text.replace(/\r/g,'').replace(/[∼〜～]/g,'~').replace(/[－–—]/g,'-');
-  const lines=T.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
-  const Y0=+((/20\d\d/.exec(T)||[])[0]||new Date().getFullYear());
-  const full=/(20\d\d)\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?/g;
-  const mk=(y,m,d)=>(+m>=1&&+m<=12&&+d>=1&&+d<=31)?`${y}-${pad2(m)}-${pad2(d)}`:'';
-  const rangeIn=str=>{full.lastIndex=0;let m=full.exec(str);let y,mo,s1;
-    if(m){y=m[1];mo=m[2];s1=mk(y,m[2],m[3])}else{const k=/(\d{1,2})\s*[.월/]\s*(\d{1,2})\s*일?/.exec(str);if(!k)return null;y=Y0;mo=k[1];s1=mk(y,k[1],k[2]);m={index:k.index,0:k[0]}}
-    if(!s1)return null;const rest=str.slice(m.index+m[0].length);
-    const t=/^\s*(?:\([^)]*\))?\s*[~-]\s*(?:(20\d\d)\s*[.\-/년]\s*)?(?:(\d{1,2})\s*[.\-/월]\s*)?(\d{1,2})\s*일?/.exec(rest);
-    let e1=s1;if(t){e1=mk(t[1]||y,t[2]||mo,t[3])||s1;if(e1<s1)e1=mk(+y+1,t[2]||mo,t[3])||s1}
-    return {s:s1,e:e1}};
+  const lines=T.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);const Y0=NY(T);
   const out={};const val=l=>l.replace(/^[^:：]*[:：]\s*/,'').replace(/^(대회명|대 회 명|장소|경기장|기간|일시|대회기간|비고)\s*/,'').trim();
   for(const l of lines){
     if(!out.name&&/대\s*회\s*명/.test(l))out.name=val(l);
     else if(!out.venue&&/(장\s*소|경\s*기\s*장|개최지|구\s*장)/.test(l))out.venue=val(l);
-    else if(!out.dl&&/(마감|접수|신청\s*기한|회신)/.test(l)){const r=rangeIn(l);if(r)out.dl=r.e}
-    else if(!out.s&&/(기\s*간|일\s*시|일\s*정|대회\s*기간)/.test(l)){const r=rangeIn(l);if(r){out.s=r.s;out.e=r.e}}
+    else if(!out.dl&&/(마감|접수|신청\s*기한|회신)/.test(l)){const r=rangeIn(l,Y0);if(r)out.dl=r.e}
+    else if(!out.s&&/(기\s*간|일\s*시|일\s*정|대회\s*기간)/.test(l)){const r=rangeIn(l,Y0);if(r){out.s=r.s;out.e=r.e}}
     else if(!out.memo&&/(비\s*고|참\s*고|숙\s*박|요\s*청\s*인\s*원|파견)/.test(l))out.memo=val(l)||l}
-  if(!out.s)for(const l of lines){if(/(마감|접수|회신)/.test(l))continue;const r=rangeIn(l);if(r){out.s=r.s;out.e=r.e;break}}
+  if(!out.s)for(const l of lines){if(/(마감|접수|회신)/.test(l))continue;const r=rangeIn(l,Y0);if(r){out.s=r.s;out.e=r.e;break}}
   if(!out.name){const c=lines.filter(l=>/(대회|연맹전|리그|선수권|축구제|축제|배\b|컵)/.test(l)&&l.length<=60&&!/(마감|장소|기간)/.test(l));if(c.length)out.name=c.sort((a,b)=>b.length-a.length)[0]}
-  const dv=/초등|유소년|U-?1[0-2]\b/.test(T)?'초등부':/중등|중학|U-?1[45]\b/.test(T)?'중등부':/고등|고교|U-?1[78]\b/.test(T)?'고등부':/동호인|생활체육|클럽리그|일반부/.test(T)?'동호인':'';if(dv)out.div=dv;
-  if(out.name)out.name=out.name.replace(/^[「『\["'(]+|[」』\]"')]+$/g,'').trim();
+  const dv=DIVOF(T);if(dv)out.div=dv;
+  if(out.name)out.name=cleanNm(out.name);
   return out}
+// 표·목록처럼 대회가 여러 개면 줄마다 하나씩
+function natParseList(text){
+  const T=text.replace(/\r/g,'').replace(/[∼〜～]/g,'~').replace(/[－–—]/g,'-');const Y0=NY(T);
+  const L=[];for(const raw of T.split('\n')){const l=raw.replace(/\s+/g,' ').trim();if(!l||/(마감|접수|회신)/.test(l))continue;const r=rangeIn(l,Y0);if(!r)continue;
+    const before=cleanNm(l.slice(0,r.i)),after=cleanNm(l.slice(r.i+r.len));
+    const name=before.length>=4?before:after;const venue=before.length>=4?after:'';
+    if(name.length>=4&&/[가-힣]/.test(name))L.push({name,venue,s:r.s,e:r.e,div:DIVOF(l)})}
+  return L}
+function natFromRows(rows){
+  const isH=c=>String(c||'').replace(/\s/g,'');const H=rows.findIndex(r=>r.some(c=>/^(대회명|대회|명칭|리그명|대회이름)$/.test(isH(c)))&&r.some(c=>/^(기간|일정|일자|날짜|일시|대회기간|시작일|시작)$/.test(isH(c))));if(H<0)return [];
+  const h=rows[H].map(c=>String(c||'').replace(/\s/g,''));const col=re=>h.findIndex(c=>re.test(c));
+  const cN=col(/대회명|명칭|리그명|^대회$/),cP=col(/기간|일정|일자|날짜|일시/),cS=col(/시작/),cE=col(/종료|끝/),cV=col(/장소|경기장|개최지|지역/),cD=col(/구분|종별|부별|^부$/),cL=col(/마감|접수|회신/),cM=col(/비고|메모|참고/);
+  const Y0=NY(rows.flat().join(' '));const L=[];
+  for(const r of rows.slice(H+1)){const g=i=>i>=0?String(r[i]??'').trim():'';const name=cleanNm(g(cN));if(!name)continue;
+    let rg=cS>=0?rangeIn(g(cS)+(g(cE)?' ~ '+g(cE):''),Y0):rangeIn(g(cP)||r.join(' '),Y0);if(!rg)continue;
+    const dl=g(cL)?rangeIn(g(cL),Y0):null;const dv=DIVS.find(d=>g(cD).includes(d.slice(0,2)))||DIVOF(g(cD)+' '+name);
+    L.push({name,venue:g(cV),s:rg.s,e:rg.e,dl:dl?.e||'',div:dv||'',memo:g(cM)})}
+  return L}
 let ocrP=null;
 async function natOCR(file,st){
   if(!FB)throw new Error('이미지 읽기는 실제 앱에서만 됩니다');
@@ -560,13 +579,41 @@ async function natOCR(file,st){
   const w=await Tesseract.createWorker('kor',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,
     logger:m=>{if(m.status==='recognizing text')st(`글자 읽는 중… ${Math.round(m.progress*100)}%`);else if(/load|initializ/.test(m.status))st('처음 한 번은 준비에 조금 걸려요…')}});
   try{const r=await w.recognize(file);return r.data.text}finally{w.terminate()}}
+async function pdfText(file){
+  if(!FB)throw new Error('PDF 읽기는 실제 앱에서만 됩니다');
+  const base=new URL('vendor/pdf/',location.href).href;const pdf=await import(base+'pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+  const doc=await pdf.getDocument({data:await file.arrayBuffer(),cMapUrl:base+'cmaps/',cMapPacked:true}).promise;let out='';
+  for(let i=1;i<=Math.min(doc.numPages,20);i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let lastY=null;for(const it of tc.items){const y=Math.round(it.transform[5]);out+=(lastY!==null&&Math.abs(y-lastY)>3?'\n':'')+it.str+(it.hasEOL?'\n':'');lastY=y}out+='\n'}
+  return out}
+async function fileToData(file,st){
+  if(/^image\//.test(file.type)){st('사진에서 글자를 읽는 중…');return {text:await natOCR(file,st)}}
+  if(/pdf$/i.test(file.type)||/\.pdf$/i.test(file.name)){st('PDF를 읽는 중…');const t=await pdfText(file);if(t.replace(/\s/g,'').length>20)return {text:t};throw new Error('글자가 없는 PDF예요. 화면을 캡처해서 사진으로 올려 주세요')}
+  if(/\.(txt|text)$/i.test(file.name)||/^text\/plain/.test(file.type))return {text:await file.text()};
+  st('엑셀을 읽는 중…');const X=await needXLSX();const wb=X.read(await file.arrayBuffer(),{type:'array',cellDates:true});const rows=[];let text='';
+  for(const n of wb.SheetNames){const rs=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''});rows.push(...rs);
+    text+=rs.map(r=>r.filter(c=>c!=null&&String(c).trim()!=='').map((c,i)=>i===0&&r.length>1&&String(c).length<12?c+':':c).join(' ')).join('\n')+'\n'}
+  return {text,rows}}
+function mkNat(o){const s1=o.s,s2=o.e&&o.e>=o.s?o.e:o.s;const ds=o.dates?[...o.dates]:[];if(!o.dates)for(let x=new Date(s1+'T12:00:00');x<=new Date(s2+'T12:00:00')&&ds.length<40;x.setDate(x.getDate()+1))ds.push(`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`);
+  return {id:'nat_'+uid(),type:'nat',div:o.div||'',name:o.name,venue:o.venue||'',dates:ds,deadline:o.dl||'',memo:o.memo||'',status:'open',conf:{},at:nowL()}}
+async function natImport(file){
+  const stEl=$('#nimp-st'),st=t=>{if(stEl)stEl.textContent=t};
+  try{const {text,rows}=await fileToData(file,st);
+    let L=rows?natFromRows(rows):[];if(!L.length){const many=natParseList(text);const one=natParse(text);
+      L=many.length>=2?many:(one.name&&one.s?[one]:many)}
+    L=L.filter(o=>o.name&&o.s);
+    {const M=new Map();for(const o of L){const k=o.name.replace(/\s/g,'');const ds=[];for(let x=new Date(o.s+'T12:00:00');x<=new Date((o.e&&o.e>=o.s?o.e:o.s)+'T12:00:00')&&ds.length<40;x.setDate(x.getDate()+1))ds.push(`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`);
+      const m=M.get(k);if(m){m.dates=[...new Set([...m.dates,...ds])].sort();m.s=m.dates[0];m.venue=[...new Set([m.venue,o.venue].filter(Boolean))].join(', ');m.div=m.div||o.div;m.dl=m.dl||o.dl;m.memo=m.memo||o.memo}else M.set(k,{...o,dates:ds})}
+     L=[...M.values()]}
+    const key=o=>o.name.replace(/\s/g,'')+'|'+o.s;const have=new Set(natList().map(n=>n.name.replace(/\s/g,'')+'|'+(dates(n)[0]||'')));
+    const add=L.filter(o=>!have.has(key(o)));
+    if(!L.length){st('파일에서 대회명과 날짜를 찾지 못했어요. "+ 전국대회 올리기"로 직접 넣어 주세요.');return}
+    const made=add.map(mkNat);for(const n of made){nats[n.id]=n;put('events/'+n.id,n)}ui.natLast=made.map(n=>n.id);
+    st(made.length?`${made.length}개 대회를 올렸어요${L.length>made.length?` (이미 있는 ${L.length-made.length}개는 건너뜀)`:''}. 아래에서 확인해 주세요. 틀린 대회는 눌러서 지우고 다시 올리면 돼요.`:'이미 올라와 있는 대회예요.');
+    toast(made.length?`전국대회 ${made.length}개를 올렸습니다`:'새로 올릴 대회가 없어요');render();const s2=$('#nimp-st');if(s2&&stEl)s2.textContent=stEl.textContent;
+  }catch(e){st((e&&e.message)||'파일을 읽지 못했어요.')}}
 async function natAutoFill(file){
   const stEl=$('#n2-st'),st=t=>{if(stEl)stEl.textContent=t};
-  try{let text='';
-    if(/^image\//.test(file.type)){st('사진을 읽고 있어요…');text=await natOCR(file,st)}
-    else{st('엑셀을 읽고 있어요…');const X=await needXLSX();const wb=X.read(await file.arrayBuffer(),{type:'array',cellDates:true});
-      for(const n of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,dateNF:'yyyy-mm-dd'});
-        text+=rows.map(r=>r.filter(c=>c!=null&&String(c).trim()!=='').map((c,i)=>i===0&&r.length>1&&String(c).length<12?c+':':c).join(' ')).join('\n')+'\n'}}
+  try{const {text}=await fileToData(file,st);
     const o=natParse(text);let n=0;
     const set=(id,v)=>{const e=$(id);if(e&&v){e.value=v;n++}};
     set('#n2-name',o.name);set('#n2-venue',o.venue);set('#n2-s',o.s);set('#n2-e',o.e&&o.e!==o.s?o.e:'');set('#n2-dl',o.dl);set('#n2-memo',o.memo);if(o.div){const r=document.querySelector(`input[name=n2-div][value="${o.div}"]`);if(r){r.checked=true;n++}}
@@ -1106,7 +1153,8 @@ const POS3=['주심','부심','대기심'];
 const natSum=c=>POS3.reduce((a,k)=>a+(+c?.[k]||0),0);
 function vNatList(){
   hero('전국대회 배정요청','전국대회 일정을 올리면 회원들이 참석 가능한 날짜를 고릅니다. 그 자료로 참가 심판을 확정하세요.','<button class="pri" data-act="natnew">+ 전국대회 올리기</button>');
-  let h='';
+  let top=`<div class="autof imp"><label class="afbtn">📎 파일로 바로 올리기<input type="file" id="nimp-file" accept="image/*,.pdf,.xlsx,.xls,.csv,.txt" hidden></label><span class="muted" id="nimp-st">공문·포스터 사진, PDF, 엑셀을 올리면 대회를 찾아 바로 게시판에 올려요. 표에 대회가 여러 개면 모두 올라가요.</span></div>`;
+  let h=top;
   if(ui.natNew)h+=`<div class="box iform"><h3 style="margin-top:0">새 전국대회</h3>
   <div class="autof"><label class="afbtn">📎 이미지·엑셀로 자동 채우기<input type="file" id="n2-file" accept="image/*,.xlsx,.xls,.csv" hidden></label><span class="muted" id="n2-st">대회 공문·포스터 사진이나 엑셀을 올리면 아래 칸을 채워 줘요. 꼭 확인 후 올려 주세요.</span></div>
   <div class="divsel"><span class="lbl">구분</span><div class="seg" role="radiogroup">${DIVS.map(d=>`<label><input type="radio" name="n2-div" value="${d}"><span>${d}</span></label>`).join('')}</div></div>
@@ -1137,6 +1185,7 @@ function vNatRef(){const rid=myRid(),L=natList();
   return L.map(n=>{const mine=natAns(n.id,me),c=rid&&n.conf?.[rid],op=n.status==='open';
     return `<div class="box"><b style="font-size:18px">${esc(DN(n))}</b> ${c?'<span class="tag g">참가 확정</span>':op?'<span class="tag y">신청 받는 중</span>':'<span class="tag">마감</span>'}
     <div class="muted">${esc(n.venue||'')}${n.deadline?' · 마감 '+esc(fMD(n.deadline)):''}</div>${n.memo?`<p class="muted" style="margin:6px 0">${esc(n.memo)}</p>`:''}
+    ${op?`<button class="natreq${mine.length===dates(n).length?' on':''}" data-act="natall" data-id="${esc(n.id)}">${mine.length===dates(n).length?'✓ 전 일정 참가 요청됨 (누르면 취소)':'🙋 이 대회 참가 요청 (전 일정)'}</button><p class="muted" style="margin:8px 0 0">일부 날짜만 되면 아래 날짜를 골라 주세요.</p>`:''}
     <div class="natpick">${dates(n).map(d=>`<button class="ndp${mine.includes(d)?' on':''}" data-act="natday" data-id="${esc(n.id)}|${d}" ${op?'':'disabled'}>${esc(fMD(d))}${mine.includes(d)?' ✓':''}</button>`).join('')}</div>
     <p class="muted" style="margin:6px 0 0">${mine.length?`참석 가능 ${mine.length}일 선택됨`:op?'아직 선택하지 않았어요':''}${c&&natSum(c)?` · 기록: ${POS3.filter(k=>+c[k]).map(k=>k+' '+c[k]).join(', ')}`:''}</p></div>`}).join('')}
 function vMembers(){
@@ -1207,8 +1256,7 @@ function act(a,id,el){
     case'swap':ui.view=ui.view==='admin'?'ref':'admin';ui.tab='';break;
     case'natnew':ui.natNew=!ui.natNew;break;
     case'natsave':{const name=$('#n2-name').value.trim(),s1=$('#n2-s').value,s2=$('#n2-e').value||s1;if(!name||!s1){toast('대회명과 시작일을 넣어 주세요');return}
-      const ds=[];for(let x=new Date(s1+'T12:00:00');x<=new Date(s2+'T12:00:00')&&ds.length<40;x.setDate(x.getDate()+1))ds.push(`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`);
-      const n={id:'nat_'+uid(),type:'nat',div:document.querySelector('input[name=n2-div]:checked')?.value||'',name,venue:$('#n2-venue').value.trim(),dates:ds,deadline:$('#n2-dl').value||'',memo:$('#n2-memo').value.trim(),status:'open',conf:{},at:nowL()};
+      const n=mkNat({name,s:s1,e:s2,div:document.querySelector('input[name=n2-div]:checked')?.value||'',venue:$('#n2-venue').value.trim(),dl:$('#n2-dl').value||'',memo:$('#n2-memo').value.trim()});
       nats[n.id]=n;put('events/'+n.id,n);ui.natNew=false;toast('전국대회를 올렸습니다. 회원들이 참석 가능 날짜를 고를 수 있어요');break}
     case'natopen':ui.nat=id;ui.del=null;scrollTo(0,0);break;
     case'natback':ui.nat=null;break;
@@ -1217,6 +1265,8 @@ function act(a,id,el){
     case'natdel2':{const n=nats[ui.nat];if(!n)return;delete nats[n.id];put('events/'+n.id,null);ui.nat=null;ui.del=null;toast('지웠습니다');break}
     case'natcopy':{const n=nats[ui.nat];if(!n)return;let t=`[전국대회 참석 가능] ${DN(n)}\n`;for(const d of dates(n)){const rs=Object.keys(resps).filter(u=>natAns(n.id,u).includes(d)).map(u=>profiles[u]?.rid).filter(Boolean);t+=`※ ${fMD(d)}: ${rs.map(r=>`${nm(r)}(${R(r)?.grade||''}급)`).join(', ')||'없음'}\n`}copyText(t,'참석 가능 명단을 복사했습니다');return}
     case'yr':ui.year=String(+ui.year+(+id));render();break;
+    case'natall':{const n=nats[id];if(!n||n.status!=='open')return;const rr=resps[me]=resps[me]||{uid:me,ev:{}};rr.nat=rr.nat||{};const all=dates(n);const cur0=rr.nat[id]?.d||[];
+      if(cur0.length===all.length){delete rr.nat[id];toast('참가 요청을 취소했어요')}else{rr.nat[id]={d:[...all],at:nowL()};toast('전 일정 참가를 요청했어요')}put('resp/'+me,rr);break}
     case'natday':{const [nid,d]=id.split('|'),n=nats[nid];if(!n||n.status!=='open')return;const rr=resps[me]=resps[me]||{uid:me,ev:{}};rr.nat=rr.nat||{};const cur0=new Set(rr.nat[nid]?.d||[]);cur0.has(d)?cur0.delete(d):cur0.add(d);
       if(cur0.size)rr.nat[nid]={d:[...cur0].sort(),at:nowL()};else delete rr.nat[nid];put('resp/'+me,rr);break}
     case'calmv':{const [y,m]=ui.calM.split('-').map(Number),x=new Date(y,m-1+(+id),1);ui.calM=`${x.getFullYear()}-${p2(x.getMonth()+1)}`;break}
@@ -1373,6 +1423,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   if(e.target.id==='pubph'&&PHONE_OK){pubKeys(e.target.checked);toast(e.target.checked?'회원 명단에 연락처를 보여 줍니다':'회원 명단에 이름·급수만 보여 줍니다');render();return}
   const el=e.target,ev=cur();
+  if(el.id==='nimp-file'){const f=el.files?.[0];el.value='';if(f)natImport(f);return}
   if(el.id==='n2-file'){const f=el.files?.[0];el.value='';if(f)natAutoFill(f);return}
   if(el.classList?.contains('ncf')){const n=nats[ui.nat];if(!n)return;n.conf=n.conf||{};if(el.checked)n.conf[el.dataset.id]=n.conf[el.dataset.id]||{};else delete n.conf[el.dataset.id];put('events/'+n.id,n);render();return}
   if(el.classList?.contains('ncn')){const n=nats[ui.nat];const c=n?.conf?.[el.dataset.id];if(!c)return;c[el.dataset.k]=Math.max(0,+el.value||0);put('events/'+n.id,n);return}
