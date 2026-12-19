@@ -242,6 +242,16 @@ table.grid .ssn{font-size:11px;color:#7a839e;text-align:center;margin-top:2px;li
 .box.nagc{border:2px solid #c8102e!important}@keyframes nagp{50%{box-shadow:0 0 0 6px rgba(200,16,46,.18)}}
 .utag{display:inline-block;background:#c8102e;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:middle}
 button.urg{background:#c8102e;color:#fff;border-color:#c8102e;font-weight:700}.urgck{color:#c8102e;font-weight:700}.nagbox.urgb{background:#c8102e;border-color:#c8102e}.nagbox.urgb b,.nagbox.urgb p{color:#fff}
+.mlist{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}.mrow b{font-size:16px}.mg{color:var(--mut,#667);font-size:14px}.mtel{margin-left:auto;text-decoration:none;font-weight:600;color:var(--navy);background:#eef2fb;border-radius:999px;padding:7px 12px;font-size:14px;white-space:nowrap}
+.cal{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.calh b{font-size:18px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cwk{text-align:center;font-size:13px;color:#7a86a8;padding:4px 0}.cwk.sun,.cd.sun .dn{color:#d33}.cwk.sat,.cd.sat .dn{color:#2a5bd7}
+.cd{appearance:none;border:1px solid transparent;background:#f6f8fc;border-radius:12px;min-height:62px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:inherit;color:inherit}.cd.e{background:transparent;cursor:default}
+.cd .dn{font-size:14px;font-weight:600}.cd.has{background:#eef2fb;border-color:#c9d4f0}.cd.td{border-color:var(--navy)}.cd.sel{background:var(--navy);color:#fff}.cd.sel .dn{color:#fff}
+.cw{display:inline-flex;align-items:center;gap:2px;color:var(--navy)}.cd.sel .cw{color:#f5b800}.whs{width:18px;height:18px}.cw b{font-size:13px}
+.calev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;font:inherit;color:inherit;cursor:pointer}.calev .whs{width:22px;height:22px}
+.divsel{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.divsel .lbl{font-size:14px;color:#5b6890;font-weight:600}
+.gsave{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;color:#5b6890;margin:2px 0 4px;cursor:pointer}.gsave input{width:18px;height:18px;margin:0}.gsave small{color:#98a1bd}
+.clg{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:14px;color:#5b6890;margin:12px 4px 0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -299,7 +309,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 async function hashKey(name,phone){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+String(name).trim()+'|'+digits(phone)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)}
 
 let db=null,U=null,DL=null,me=null,admin=false,mode='loading';
-let events={},profiles={},resps={},roster={},keymap={};
+let events={},profiles={},resps={},roster={},keymap={},keyDoc={},pub=null;
 const loaded={};
 const ui=Object.assign({view:'admin',tab:'events',ev:null,sub:'info',full:false,detail:true,del:null,adj:null,year:String(new Date().getFullYear()),q:'',edit:null},window.claude?.hot?.data?.ui||{});
 let draft=null; // 엑셀 미리보기
@@ -321,8 +331,13 @@ const saveEv=ev=>put('events/'+ev.id,ev);
 let rosterT;
 function saveRoster(){put('roster/all',{items:roster});clearTimeout(rosterT);rosterT=setTimeout(async()=>{
   const map={};for(const r of Object.values(roster))if(r.name&&digits(r.phone))map[await hashKey(r.name,r.phone)]=r.id;
-  if(JSON.stringify(map)!==JSON.stringify(keymap)){keymap=map;put('keys/all',{map})}
+  keymap=map;pubKeys();
 },300)}
+// 심판 화면 '회원 명단'용 공개 목록 (이름·급수, 설정하면 연락처)
+const PHONE_OK=false;const phOn=()=>PHONE_OK&&keyDoc.ph!==false;
+function pubKeys(ph){const show=PHONE_OK&&(ph??phOn());
+  const members=sortedRoster().filter(r=>!r.off&&!r.sample).map(r=>show?{n:r.name,g:+r.grade||'',p:r.phone||''}:{n:r.name,g:+r.grade||''});
+  const doc={map:keymap,members,ph:show};if(JSON.stringify(doc)!==JSON.stringify(keyDoc)){keyDoc=doc;put('keys/all',doc)}}
 function listenCol(col){
   db.collection(col).onSnapshot(snap=>{
     if(snap.metadata?.fromCache&&!snap.docs.length&&!loaded[col])return;
@@ -346,7 +361,7 @@ function listenDoc(path,key,setv){
 }
 function ready(changed){
   const need=admin?['events','profiles','resp','roster','keys']:['events','profiles','resp'];
-  if(mode==='loading'||mode==='err'){if(need.every(k=>loaded[k]===true)){mode='db';if(admin)autoLink();render()}else if(need.some(k=>loaded[k]==='err')){mode='err';render()}return}
+  if(mode==='loading'||mode==='err'){if(need.every(k=>loaded[k]===true)){mode='db';if(admin){autoLink();if(FB)setTimeout(pubKeys,500)}render()}else if(need.some(k=>loaded[k]==='err')){mode='err';render()}return}
   if(changed){if(admin)autoLink();soft()}
 }
 let dirty=false;
@@ -465,9 +480,11 @@ function auto(ev,all){
 function assignedOrder(ev){if(MODE(ev)==='total')return (ev.picks||[]).filter(id=>R(id)||ev.final);const ids=[];for(const m of matches(ev))for(const r of rolesOf(m)){const id=m.a?.[r];if(id&&!ids.includes(id))ids.push(id)}return ids}
 
 /* ---------- 문구 ---------- */
+const DIVS=['동호인','초등부','중등부','고등부'];
+const DN=e=>(e.div?`[${e.div}] `:'')+(e.name||'');
 function recruitText(ev){
   const need=ev.needed||slots(ev)||'';
-  let t=`          [ ${ev.urgent?'긴급배정':'심판배정'} ]\n※ ${ev.name}${need?` / ${need}명`:''}\n※ 일시: ${dates(ev).map(fD).join(', ')||'미정'}${gamesOf(ev)?` / ${gamesOf(ev)}경기`:''}\n※ 장소: ${ev.venue||'미정'}\n`;
+  let t=`          [ ${ev.urgent?'긴급배정':'심판배정'} ]\n※ ${DN(ev)}${need?` / ${need}명`:''}\n※ 일시: ${dates(ev).map(fD).join(', ')||'미정'}${gamesOf(ev)?` / ${gamesOf(ev)}경기`:''}\n※ 장소: ${ev.venue||'미정'}\n`;
   if(VEN(ev).length)t+=`※ 구장: ${vSum(ev)}\n`;
   if(ev.deadline)t+=`※ 응답 마감: ${fDL(ev.deadline)}\n`;
   return t+`※ 앱에서 수락 / 거절 / 시간 조정 체크 부탁드립니다\n${APP_URL}`;
@@ -475,7 +492,7 @@ function recruitText(ev){
 function finalText(ev){
   const names=assignedOrder(ev).map(nm);
   const who=ui.full||names.length<=3?names.join(', '):`${names.slice(0,3).join(', ')} 외 ${names.length-3}명`;
-  let t=`          [ 최종배정 ]\n※ ${ev.name}\n※ ${who||'(배정 없음)'}\n※ 일시: ${dates(ev).map(fD).join(', ')||'미정'}${ev.gather?` ${ev.gather} 까지`:''}\n※ 장소: ${ev.venue||'미정'}\n`;
+  let t=`          [ 최종배정 ]\n※ ${DN(ev)}\n※ ${who||'(배정 없음)'}\n※ 일시: ${dates(ev).map(fD).join(', ')||'미정'}${ev.gather?` ${ev.gather} 까지`:''}\n※ 장소: ${ev.venue||'미정'}\n`;
   if(MODE(ev)==='total'&&VEN(ev).length){const pv=ev.pv||{},ids=assignedOrder(ev);for(const v of VEN(ev)){const ns=ids.filter(id=>pv[id]===v.n).map(nm);t+=`※ ${v.n}: ${ns.join(', ')||'미정'}\n`}const un=ids.filter(id=>!VEN(ev).some(v=>v.n===pv[id]));if(un.length)t+=`※ 구장 미정: ${un.map(nm).join(', ')}\n`}
   for(const l of (ev.notice??DEF_NOTICE).split('\n'))if(l.trim())t+=(/^\s/.test(l)?l:'※ '+l)+'\n';
   if(ui.detail&&MODE(ev)==='pos'&&(ev.matches||[]).length){t+='\n';
@@ -484,9 +501,9 @@ function finalText(ev){
   return t.trimEnd();
 }
 function personalText(ev,id){
-  if(MODE(ev)==='total')return `[충남심판협의회 배정 안내]\n${nm(id)} 심판님, ${ev.name}에 배정되었습니다.\n일시: ${dates(ev).map(fMD).join(', ')} ${ev.gather?ev.gather+' 까지':''}\n장소: ${ev.venue||''}\n${(ev.notice??DEF_NOTICE).split('\n')[0]}`;
+  if(MODE(ev)==='total')return `[충남심판협의회 배정 안내]\n${nm(id)} 심판님, ${DN(ev)}에 배정되었습니다.\n일시: ${dates(ev).map(fMD).join(', ')} ${ev.gather?ev.gather+' 까지':''}\n장소: ${ev.venue||''}\n${(ev.notice??DEF_NOTICE).split('\n')[0]}`;
   const mine=matches(ev).flatMap(m=>rolesOf(m).filter(r=>m.a?.[r]===id).map(r=>`${fMD(m.date)} ${mLabel(m)} ${r}`));
-  return `[충남심판협의회 배정 안내]\n${nm(id)} 심판님, ${ev.name}에 배정되었습니다.\n${mine.map(x=>'- '+x).join('\n')}\n집결: ${dates(ev).map(fD)[0]||''} ${ev.gather||''} 까지\n장소: ${ev.venue||''}\n${(ev.notice??DEF_NOTICE).split('\n')[0]}`;
+  return `[충남심판협의회 배정 안내]\n${nm(id)} 심판님, ${DN(ev)}에 배정되었습니다.\n${mine.map(x=>'- '+x).join('\n')}\n집결: ${dates(ev).map(fD)[0]||''} ${ev.gather||''} 까지\n장소: ${ev.venue||''}\n${(ev.notice??DEF_NOTICE).split('\n')[0]}`;
 }
 function snapshotFinal(ev){
   const pv=MODE(ev)==='total'&&VEN(ev).length?Object.fromEntries(assignedOrder(ev).map(id=>[id,(ev.pv||{})[id]||''])):null;
@@ -629,7 +646,7 @@ const sx=(n,l)=>`<div><b>${n}</b>${l}</div>`;
 function tabs(){
   const nav=$('#tabs');
   if(mode!=='db'){nav.innerHTML='';return}
-  const list=ui.view==='admin'?[['all','전체 목록'],['events','대회 관리'],['refs','심판 명단',joinReqs().length],['board','최종 배정 게시판']]:[['inbox','대회 알림',inboxCount()],['board','최종 배정 게시판',boardCount()],['me','내 정보']];
+  const list=ui.view==='admin'?[['all','전체 목록'],['cal','캘린더'],['events','대회 관리'],['refs','심판 명단',joinReqs().length],['board','최종 배정 게시판']]:[['inbox','대회 알림',inboxCount()],['cal','캘린더'],['board','최종 배정 게시판',boardCount()],['members','회원 명단'],['me','내 정보']];
   if(ui.tab==='all')ui.tab='events';if(!list.some(t=>t[0]===ui.tab))ui.tab=list[0][0];
   const isOn=k=>ui.view==='admin'&&ui.tab==='events'&&(k==='all'||k==='events')?(k==='all')===!ui.ev:ui.tab===k;
   nav.innerHTML=list.map(([k,l,n])=>`<button data-tab="${k}" class="${isOn(k)?'on':''}">${l}${n?`<span class="dot">${n}</span>`:''}</button>`).join('');
@@ -658,12 +675,15 @@ function render(){
   let h='';HERO='';
   if(ui.view==='admin'){
     if(ui.tab==='events')h=ui.ev&&events[ui.ev]?vEvent(events[ui.ev]):vEvents();
+    else if(ui.tab==='cal')h=vCal();
     else if(ui.tab==='board')h=vBoard();
     else h=vRefs();
   }else{
     if(!profiles[me]?.name)h=vProfile(true);
     else if(ui.tab==='inbox')h=vInbox();
     else if(ui.tab==='board')h=vBoard();
+    else if(ui.tab==='cal')h=vCal();
+    else if(ui.tab==='members')h=vMembers();
     else h=vProfile(false);
   }
   const a=document.activeElement,fk=wantFocus||(a&&app.contains(a)?cellKey(a):''),sl=[...app.querySelectorAll('.sh-wrap')].map(x=>x.scrollLeft),sy=scrollY;
@@ -674,7 +694,7 @@ function render(){
   wantFocus='';
 }
 var wantFocus='';
-let gE='';
+let gE='';try{gE=localStorage.getItem('cfa:aem')||''}catch(e){}
 let entered=(()=>{try{return (FB?localStorage:sessionStorage).getItem('cfa-in')||''}catch(e){return ''}})(),gateRole='ref',gateErr='',gateAnim=false,gateNF=false,gN=null,gP=null;
 function setEntered(v){entered=v;const S=FB?localStorage:sessionStorage;try{v?S.setItem('cfa-in',v):S.removeItem('cfa-in')}catch(e){}}
 const waitDB=()=>new Promise(r=>{const t=setInterval(()=>{if(mode==='db'||mode==='err'){clearInterval(t);r(mode)}},100)});
@@ -692,7 +712,7 @@ function vGate(){
     ${gateNF&&!p.req?`<div class="gjoin"><b>신규 회원이신가요?</b><span>급수를 고르고 가입 신청을 보내면 담당자가 승인합니다.</span><select id="g-grade">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===5?'selected':''}>${g}급</option>`).join('')}</select><button class="gbtn2" data-act="gjoin">가입 신청하기</button></div>`:''}
     <button class="gbtn" data-act="glogin">로그인</button>
     <p class="gnote">협의회 회원 명단의 이름·연락처와 똑같이 입력하세요.</p>`
-   :FB&&(mode==='auth'||CFA_FB.isRefAccount())?`<input id="g-email" type="email" placeholder="담당자 이메일" autocomplete="username" value="${esc(gE||'')}"><input id="g-pw" type="password" placeholder="비밀번호 (처음이면 6자 이상으로 새로 정하기)" autocomplete="current-password">${gateErr?`<div class="gerr">${esc(gateErr)}</div>`:''}<button class="gbtn" data-act="gadminlogin">담당자 로그인</button><p class="gnote">비밀번호를 잊으면 이메일을 넣고 <a href="#" data-act="gpwreset">비밀번호 재설정</a>을 누르세요.</p>`
+   :FB&&(mode==='auth'||CFA_FB.isRefAccount())?`<input id="g-email" type="email" placeholder="담당자 이메일" autocomplete="username" value="${esc(gE||'')}"><input id="g-pw" type="password" placeholder="비밀번호 (처음이면 6자 이상으로 새로 정하기)" autocomplete="current-password"><label class="gsave"><input type="checkbox" id="g-save" ${(()=>{try{return localStorage.getItem('cfa:aem')?'checked':''}catch(e){return ''}})()}> 이메일 저장 <small>(다음부터 비밀번호만 입력)</small></label>${gateErr?`<div class="gerr">${esc(gateErr)}</div>`:''}<button class="gbtn" data-act="gadminlogin">담당자 로그인</button><p class="gnote">비밀번호를 잊으면 이메일을 넣고 <a href="#" data-act="gpwreset">비밀번호 재설정</a>을 누르세요.</p>`
    :admin?`<div class="gok">✓ 담당자 권한이 확인된 계정입니다${FB?' · '+esc(CFA_FB.user()?.email||''):''}</div><button class="gbtn" data-act="gadmin">담당자로 입장</button>`
    :FB?`<div class="gok">담당자 권한을 요청했습니다. 최고 관리자가 승인하면 들어올 수 있어요.</div><p class="gnote">${esc(CFA_FB.user()?.email||'')}</p><button class="gbtn2" data-act="logout">다른 계정으로 로그인</button>`
    :`<div class="gerr">이 계정에는 담당자 권한이 없습니다.</div><p class="gnote">담당자 권한은 관리자가 부여합니다. 심판이시면 ‘심판 로그인’을 이용해 주세요.</p>`;
@@ -724,7 +744,7 @@ document.addEventListener('keydown',e=>{
 const accN=e=>Object.keys(roster).filter(id=>respR(e,id)?.s==='yes').length;
 function evStrip(cur){
   const t=today(),list=Object.values(events).filter(e=>!dates(e).length||dates(e).at(-1)>=t).sort((a,b)=>(dates(a)[0]||'9').localeCompare(dates(b)[0]||'9'));
-  return `<div class="evs"><button class="evc all" data-act="back">← 전체 목록</button>${list.map(e=>`<button class="evc${e.id===cur?' on':''}${stage(e)==='final'?' fin':''}" data-act="open" data-id="${esc(e.id)}">${stage(e)==='final'?'✓ ':''}${esc(e.name)}<small>${esc(dates(e).map(fMD).join(',')||'날짜 미정')} · 수락 ${accN(e)}${+e.needed?'/'+e.needed:''}</small></button>`).join('')}<button class="evc add" data-act="newev">+ 새 대회</button></div>`;
+  return `<div class="evs"><button class="evc all" data-act="back">← 전체 목록</button>${list.map(e=>`<button class="evc${e.id===cur?' on':''}${stage(e)==='final'?' fin':''}" data-act="open" data-id="${esc(e.id)}">${stage(e)==='final'?'✓ ':''}${esc(DN(e))}<small>${esc(dates(e).map(fMD).join(',')||'날짜 미정')} · 수락 ${accN(e)}${+e.needed?'/'+e.needed:''}</small></button>`).join('')}<button class="evc add" data-act="newev">+ 새 대회</button></div>`;
 }
 /* 담당자: 대회 목록 */
 function vEvents(){
@@ -733,7 +753,7 @@ function vEvents(){
   const nRef=Math.max(Object.keys(roster).length,1);
   const card=e=>{const st=STAGE[stage(e)],rs=Object.keys(roster).map(id=>respR(e,id)).filter(Boolean);
     const y=rs.filter(r=>r.s==='yes').length,a=rs.filter(r=>r.s==='adj').length,n=rs.filter(r=>r.s==='no').length;
-    return `<button class="card${stage(e)==='final'?' fin':''}" data-act="open" data-id="${esc(e.id)}">${stage(e)==='final'?'<span class="finl">✓ 최종배정 완료</span>':''}<b class="t">${e.urgent?'<span class="utag">긴급</span>':''}${esc(e.name)} <span class="acc ${+e.needed&&y>=+e.needed?'ok':''}">수락 ${y}${+e.needed?'/'+e.needed:''}명</span></b><span class="muted">${esc(dates(e).map(fMD).join(', ')||'날짜 미정')} · ${esc(e.venue||'장소 미정')}</span>
+    return `<button class="card${stage(e)==='final'?' fin':''}" data-act="open" data-id="${esc(e.id)}">${stage(e)==='final'?'<span class="finl">✓ 최종배정 완료</span>':''}<b class="t">${e.urgent?'<span class="utag">긴급</span>':''}${esc(DN(e))} <span class="acc ${+e.needed&&y>=+e.needed?'ok':''}">수락 ${y}${+e.needed?'/'+e.needed:''}명</span></b><span class="muted">${esc(dates(e).map(fMD).join(', ')||'날짜 미정')} · ${esc(e.venue||'장소 미정')}</span>
     <div style="margin-top:6px"><span class="tag ${st[1]}">${st[0]}</span><span class="tag">${gamesOf(e)?gamesOf(e)+'경기':'경기 수 미정'}</span><span class="tag">${MODE(e)==='total'?'총인원 방식':'포지션 방식'}</span><span class="tag">배정 ${filled(e)}/${slots(e)}</span><span class="tag">수락 ${y} · 조정 ${a} · 거절 ${n}</span>${e.deadline?`<span class="tag">마감 ${esc(fDL(e.deadline))}</span>`:''}</div>
     <div class="bar"><i style="width:${y/nRef*100}%;background:var(--ok)"></i><i style="width:${a/nRef*100}%;background:var(--blue)"></i><i style="width:${n/nRef*100}%;background:var(--red)"></i></div></button>`};
   hero('전체 대회 목록','대회를 만들고 경기 일정을 올린 뒤 심판에게 공개하세요.','<button class="pri" data-act="newev">+ 새 대회</button><button class="urg" data-act="newurgent">🚨 긴급 배정</button>',sx(up.length,'예정 대회')+sx(up.filter(e=>stage(e)==='open').length,'응답 받는 중')+sx(Object.keys(roster).length,'명단 심판')+sx(Object.keys(roster).filter(id=>uidOf(id)).length,'앱 연결'));
@@ -753,7 +773,7 @@ function sampleBanner(){
 function vEvent(ev){
   const subs=[['info','대회 정보 · 일정'],['resp','응답 현황'],['assign',MODE(ev)==='total'?'배정 선택':'배정표'],['post','최종배정']];if(ui.sub==='sched')ui.sub='info';
   const st=stage(ev),rs=Object.keys(roster).map(id=>respR(ev,id)).filter(Boolean);
-  hero(esc(ev.name),`${ev.urgent?'<span class="utag">긴급 배정</span>':''}<span class="tag ${STAGE[st][1]}">${STAGE[st][0]}</span>${esc(dates(ev).map(fMD).join(', ')||'날짜 미정')}${ev.venue?' · '+esc(ev.venue):''}${ev.deadline?` · 응답 마감 ${esc(fDL(ev.deadline))}`:''}`,'',sx(gamesOf(ev)||0,'경기')+(MODE(ev)==='total'?sx(ev.needed||0,'필요 인원'):'')+sx(rs.filter(r=>r.s==='yes').length,'수락')+sx(rs.filter(r=>r.s==='adj').length,'시간 조정')+sx(rs.filter(r=>r.s==='no').length,'거절')+sx(`${filled(ev)}/${slots(ev)}`,'배정'),'<button class="back" data-tab="all">← 전체 목록</button>');
+  hero(esc(DN(ev)),`${ev.urgent?'<span class="utag">긴급 배정</span>':''}<span class="tag ${STAGE[st][1]}">${STAGE[st][0]}</span>${esc(dates(ev).map(fMD).join(', ')||'날짜 미정')}${ev.venue?' · '+esc(ev.venue):''}${ev.deadline?` · 응답 마감 ${esc(fDL(ev.deadline))}`:''}`,'',sx(gamesOf(ev)||0,'경기')+(MODE(ev)==='total'?sx(ev.needed||0,'필요 인원'):'')+sx(rs.filter(r=>r.s==='yes').length,'수락')+sx(rs.filter(r=>r.s==='adj').length,'시간 조정')+sx(rs.filter(r=>r.s==='no').length,'거절')+sx(`${filled(ev)}/${slots(ev)}`,'배정'),'<button class="back" data-tab="all">← 전체 목록</button>');
   return `${stepBar(ev,st)}
   <div class="sub">${subs.map(([k,l])=>`<button class="${ui.sub===k?'on':''}" data-act="sub" data-id="${k}">${l}</button>`).join('')}</div>`
   +({info:vInfo,resp:vResp,assign:vAssign,post:vPost})[ui.sub](ev);
@@ -781,7 +801,7 @@ const vNeed=ev=>VEN(ev).reduce((a,v)=>a+(+v.k||0),0);
 const TSEL=(attrs,val)=>`<input type="text" inputmode="numeric" autocomplete="off" list="tlist" placeholder="시간" ${attrs} value="${esc(val||'')}">`;
 const TLIST=(()=>{const o=[];for(let h=7;h<=21;h++)for(let m=0;m<60;m+=10)o.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`);return`<datalist id="tlist">${o.map(t=>`<option value="${t}">`).join('')}</datalist>`})();
 const TI=(attrs,val)=>`<input type="text" inputmode="numeric" placeholder="예: 09:00" autocomplete="off" ${attrs} value="${esc(val||'')}">`;
-function keepForm(){if(ui.ev&&$('#i-name'))infoDraft[ui.ev]={venues:readVenues(),games:$('#i-games').value,name:$('#i-name').value,venue:$('#i-venue').value,needed:$('#i-needed').value,deadline:dlVal(),gather:$('#i-gather').value,notice:$('#i-notice').value}}
+function keepForm(){if(ui.ev&&$('#i-name'))infoDraft[ui.ev]={div:document.querySelector('input[name=i-div]:checked')?.value||'',venues:readVenues(),games:$('#i-games').value,name:$('#i-name').value,venue:$('#i-venue').value,needed:$('#i-needed').value,deadline:dlVal(),gather:$('#i-gather').value,notice:$('#i-notice').value}}
 const infoEditing=ev=>infoEd[ev.id]??(ev.name==='새 대회'||!ev.deadline);
 function vInfo(ev){
   const ds=dates(ev);
@@ -795,7 +815,8 @@ function vInfo(ev){
   const chip=(n,l)=>first?`<button class="sm chip" data-act="dlquick" data-id="${n}">${l}</button>`:'';
   const form=edit?`<div class="box iform">
   <label class="ck urgck"><input type="checkbox" id="i-urgent" ${ev.urgent?'checked':''}> 🚨 긴급 배정 <small class="muted">(심판 앱 맨 위에 빨간 긴급 알림으로 표시)</small></label>
-  <label>대회명<input id="i-name" value="${esc(f.name)}" placeholder="예: 제5회 보령시 협회장배"></label>
+  <div class="divsel"><span class="lbl">구분</span><div class="seg" role="radiogroup">${DIVS.map(d=>`<label><input type="radio" name="i-div" value="${d}" ${(f.div??ev.div)===d?'checked':''}><span>${d}</span></label>`).join('')}</div></div>
+  <label>대회명<input id="i-name" lang="ko" value="${esc(f.name)}" placeholder="예: 제5회 보령시 협회장배"></label>
   <label>장소<input id="i-venue" value="${esc(f.venue)}" placeholder="예: 보령 스포츠파크"></label>
   <div class="vbox"><div class="vh"><span>구장 (운동장)</span><small class="muted">여러 구장에서 열리면 구장마다 필요 인원을 넣으세요</small></div>
   ${vs.map((v,i)=>`<div class="vrow"><span class="vno">${i+1}</span><input class="vn" lang="ko" value="${esc(v.n)}" placeholder="예: 제${i+1}구장"><input class="vk" type="number" min="0" inputmode="numeric" value="${esc(v.k)}" placeholder="필요 인원"><span class="vu">명</span><button class="sm x" data-act="delvenue" data-id="${i}" aria-label="구장 ${i+1} 삭제">✕</button></div>`).join('')}
@@ -809,7 +830,7 @@ function vInfo(ev){
   </div>
   <label>공지사항 <small class="muted">(한 줄에 하나씩, 최종 공지에 ※가 붙습니다)</small><textarea id="i-notice" rows="4">${esc(f.notice??DEF_NOTICE)}</textarea></label>
   <div class="row"><button class="pri" data-act="infosave">확인 (저장)</button>${ev.name!=='새 대회'?'<button data-act="infocancel">취소</button>':''}</div></div>`
-  :`<div class="box"><div class="g2">${row('대회명',esc(ev.name))}${row('장소',esc(ev.venue))}${VEN(ev).length?row('구장',esc(vSum(ev))):''}${row('일정',esc(ds.map(fMD).join(', ')))}${row('경기 수',gamesOf(ev)?gamesOf(ev)+'경기':'')}${row('필요 인원',ev.needed?esc(ev.needed)+'명':'')}${row('응답 마감',esc(fDL(ev.deadline)))}${row('집결 시간',esc(ev.gather))}</div>
+  :`<div class="box"><div class="g2">${row('구분',esc(ev.div||'-'))}${row('대회명',esc(ev.name))}${row('장소',esc(ev.venue))}${VEN(ev).length?row('구장',esc(vSum(ev))):''}${row('일정',esc(ds.map(fMD).join(', ')))}${row('경기 수',gamesOf(ev)?gamesOf(ev)+'경기':'')}${row('필요 인원',ev.needed?esc(ev.needed)+'명':'')}${row('응답 마감',esc(fDL(ev.deadline)))}${row('집결 시간',esc(ev.gather))}</div>
   <div style="margin-top:12px"><span class="muted">공지사항</span><p style="margin:2px 0 0;white-space:pre-line">${esc(ev.notice??DEF_NOTICE)}</p></div>
   <div class="row" style="margin-top:12px"><button class="nv" data-act="infoedit">수정</button><button data-act="newev">+ 다른 대회 추가</button></div></div>`;
   return `${form}
@@ -870,7 +891,7 @@ function vAssign(ev){
   <p class="muted">구장별 표에서 시간을 고르거나 입력하고(예: 0930), 심판 칸에서 이름을 고르세요. 수락한 심판이 목록 위쪽에 나옵니다. 줄이 더 필요하면 ‘+ 줄 추가’를 누르세요.</p>`;
   const vl=VEN(ev);
   for(const d of dates(ev)){const dms=(ev.matches||[]).filter(m=>m.date===d);
-    h+=`<div class="sheet"><div class="sh-t">심 판 배 정 표 <span>(${d.replace(/-/g,'.')})</span></div><div class="sh-s">${esc(ev.name)}${ev.gather?' · 집결 '+esc(ev.gather):''}</div>`;
+    h+=`<div class="sheet"><div class="sh-t">심 판 배 정 표 <span>(${d.replace(/-/g,'.')})</span></div><div class="sh-s">${esc(DN(ev))}${ev.gather?' · 집결 '+esc(ev.gather):''}</div>`;
     const groups=vl.length?[...vl.map(v=>({n:v.n,k:v.k,ms:dms.filter(m=>m.venue===v.n)})),{n:'',k:'',ms:dms.filter(m=>!vl.some(v=>v.n===m.venue))}].filter((g,gi)=>gi<vl.length||g.ms.length):[{n:ev.venue||'',k:'',ms:dms}];
     for(const g of groups){const ms=g.ms;
     h+=`<div class="vgh"><b>${esc(g.n||'구장 미지정')}</b>${g.n?'':'<span>번호 칸에서 구장을 골라 주세요</span>'}${g.k?`<span>심판 ${esc(g.k)}명</span>`:''}</div>
@@ -925,7 +946,7 @@ function vBoard(){
   hero('최종 배정 게시판',rid?'내 이름이 있는 대회와 경기가 강조되어 표시됩니다.':'게시된 최종 배정 명단입니다.','',list.length?sx(list.length,'게시된 대회'):'');
   return `${list.length?`<div class="list">${list.map(e=>{
     const mine=rid?e.final.rows.filter(r=>r.roles.some(x=>x[2]===rid)):[];const mineT=rid&&!e.final.rows.length&&(e.final.ids||[]).includes(rid);
-    return `<div class="box"><b style="font-size:18px">${esc(e.name)}</b>${!seen['f'+e.id+(e.final.at||'')]&&(!rid||isMine(e,rid))?' <span class="tag r">새 글</span>':''}
+    return `<div class="box"><b style="font-size:18px">${esc(DN(e))}</b>${!seen['f'+e.id+(e.final.at||'')]&&(!rid||isMine(e,rid))?' <span class="tag r">새 글</span>':''}
     <div class="muted">${esc(dates(e).map(fMD).join(', '))} · 집결 ${esc(e.gather||'')} · ${esc(e.venue||'')}</div>
     ${mine.length?`<div class="banner" style="margin:10px 0"><b>내 배정 ${mine.length}경기</b><span>${mine.map(r=>`${fMD(r.date)} ${esc([r.time,r.venue].filter(Boolean).join(' '))} ${esc(r.roles.find(x=>x[2]===rid)[0])}`).join(' · ')}</span></div>`:''}
     ${mineT?`<div class="banner" style="margin:10px 0"><b>이 대회에 배정되었습니다${e.final.pv?.[rid]?' · '+esc(e.final.pv[rid]):''}</b></div>`:''}
@@ -969,6 +990,7 @@ function vRefs(){
   h+=`<h3>한 명 추가</h3>
   <div class="row"><label style="flex:2 1 110px">이름<input id="n-name"></label><label style="flex:1 1 80px">급수<select id="n-grade">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===5?'selected':''}>${g}급</option>`).join('')}</select></label><label style="flex:2 1 140px">연락처<input id="n-phone" inputmode="tel"></label><button class="nv" data-act="addref">추가</button></div>
   <datalist id="regs">${REGIONS.map(r=>`<option value="${r}">`).join('')}</datalist>
+  ${FB&&PHONE_OK?`<label class="urgck" style="margin-top:14px"><input type="checkbox" id="pubph" ${phOn()?'checked':''}> 심판 화면 ‘회원 명단’에 연락처도 보여 주기 <span class="muted">(끄면 이름·급수만)</span></label>`:''}
   <div class="row" style="margin:18px 0 8px"><input id="q" placeholder="이름 · 연락처 검색" value="${esc(ui.q)}" style="flex:1 1 200px"></div>
   <table class="stack"><thead><tr><th>이름</th><th>급수</th><th>연락처</th><th>앱</th><th>${esc(ui.year)} 배정</th><th></th></tr></thead><tbody>
   ${list.map(r=>ui.edit===r.id?`<tr><td colspan="7"><div class="g4">
@@ -982,6 +1004,30 @@ function vRefs(){
 }
 
 /* 심판 화면 */
+const WHISTLE='<svg class="whs" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.5 7A6.5 6.5 0 1 0 16 13.5V11h5a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H9.5Zm0 9.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM11 3h2v3h-2V3Z"/></svg>';
+function calGames(ev,d){const ms=(ev.matches||[]).filter(m=>m.date===d);if(ms.length)return ms.length;const n=+ev.games||0,k=dates(ev).length||1;return n?Math.ceil(n/k):0}
+function vCal(){
+  const evs=(ui.view==='admin'?Object.values(events):visible()).filter(e=>dates(e).length);
+  const today=new Date(),tk=`${today.getFullYear()}-${p2(today.getMonth()+1)}-${p2(today.getDate())}`;
+  if(!ui.calM){const up=evs.flatMap(dates).filter(d=>d>=tk).sort()[0];ui.calM=(up||tk).slice(0,7)}
+  const [Y,M]=ui.calM.split('-').map(Number),first=new Date(Y,M-1,1),days=new Date(Y,M,0).getDate(),lead=first.getDay();
+  const by={};for(const e of evs)for(const d of dates(e))if(d.startsWith(ui.calM))(by[d]=by[d]||[]).push(e);
+  hero('경기일정 캘린더','날짜를 누르면 그날 대회를 볼 수 있어요.');
+  let cells='';for(let i=0;i<lead;i++)cells+='<div class="cd e"></div>';
+  for(let d=1;d<=days;d++){const k=`${ui.calM}-${p2(d)}`,l=by[k]||[],g=l.reduce((a,e)=>a+calGames(e,k),0),w=(lead+d-1)%7;
+    cells+=`<button class="cd${l.length?' has':''}${k===tk?' td':''}${k===ui.calD?' sel':''}${w===0?' sun':w===6?' sat':''}" data-act="calday" data-id="${k}"><span class="dn">${d}</span>${l.length?`<span class="cw">${WHISTLE}${g?`<b>${g}</b>`:''}</span>`:''}</button>`}
+  const sel=ui.calD&&ui.calD.startsWith(ui.calM)?(by[ui.calD]||[]):[];
+  const fd=k=>{const x=new Date(k+'T12:00:00');return `${x.getMonth()+1}월 ${x.getDate()}일 (${'일월화수목금토'[x.getDay()]})`};
+  return `<div class="cal"><div class="calh"><button class="sm" data-act="calmv" data-id="-1">‹</button><b>${Y}년 ${M}월</b><button class="sm" data-act="calmv" data-id="1">›</button></div>
+  <div class="cg">${[...'일월화수목금토'].map((x,i)=>`<div class="cwk${i===0?' sun':i===6?' sat':''}">${x}</div>`).join('')}${cells}</div><div class="clg"><span class="cw">${WHISTLE}</span> 경기일정 있음</div></div>
+  ${ui.calD&&ui.calD.startsWith(ui.calM)?`<h3>${fd(ui.calD)}</h3>${sel.length?sel.map(e=>`<button class="calev" data-act="calev" data-id="${esc(e.id)}"><span class="cw">${WHISTLE}<b>${calGames(e,ui.calD)||''}</b></span><span><b>${esc(DN(e)||'(이름 없음)')}</b>${e.urgent?' <span class="tag r">긴급</span>':''}<br><span class="muted">${esc(vSum?vSum(e):(e.venue||''))}</span></span></button>`).join(''):'<p class="muted">이날은 대회가 없습니다.</p>'}`:''}`}
+function vMembers(){
+  const src=admin?{members:sortedRoster().filter(r=>!r.off&&!r.sample).map(r=>({n:r.name,g:+r.grade||'',p:phOn()?r.phone:''})),ph:phOn()}:(pub||{});
+  const all=src.members||[],q=ui.q.trim(),list=all.filter(m=>!q||m.n.includes(q)||digits(m.p||'').includes(digits(q)||'#'));
+  hero('회원 명단','협의회 심판 명단입니다.','',sx(all.length,'전체')+[1,2,3,4,5].map(g=>sx(all.filter(m=>+m.g===g).length,g+'급')).join(''));
+  if(!all.length)return '<p class="muted">명단을 불러오는 중이거나 아직 등록된 명단이 없습니다.</p>';
+  return `<div class="row" style="margin:0 0 10px"><input id="q" lang="ko" placeholder="이름${src.ph?' · 연락처':''} 검색" value="${esc(ui.q)}" style="flex:1 1 200px"></div>
+  <div class="mlist">${list.map(m=>`<div class="mrow"><b>${esc(m.n)}</b><span class="mg">${esc(m.g)}급</span>${src.ph&&m.p?`<a class="mtel" href="tel:${esc(digits(m.p))}">📞 ${esc(m.p)}</a>`:''}</div>`).join('')}</div>${list.length?'':'<p class="muted">검색 결과가 없습니다.</p>'}`}
 function vInbox(){
   const list=visible().filter(e=>e.status==='open').sort((a,b)=>(!!b.urgent-!!a.urgent)||(dates(a)[0]||'').localeCompare(dates(b)[0]||''));
   hero('대회 알림','새 대회에 수락 · 거절 · 시간 조정으로 응답해 주세요.','',myRid()?sx(list.filter(e=>!respOf(e.id,me)&&!closed(e)).length,'응답 필요')+sx(list.length,'모집 중'):'');
@@ -989,13 +1035,13 @@ function vInbox(){
   const seenNag=e=>{try{return localStorage.getItem('nag:'+e.id)===e.nagAt}catch(_){return false}};
   const nags=list.filter(e=>e.nagAt&&!respOf(e.id,me)&&!closed(e)&&!seenNag(e));
   const urg=list.filter(e=>e.urgent&&!respOf(e.id,me)&&!closed(e));
-  return `${urg.map(e=>`<div class="nagbox urgb"><div><b>🚨 긴급 배정 요청</b><p>‘${esc(e.name)}’ ${esc(dates(e).map(fMD).join(', '))}${e.venue?' · '+esc(e.venue):''}<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> · 가능하면 바로 수락해 주세요.</p></div></div>`).join('')}${nags.filter(e=>!e.urgent).map(e=>`<div class="nagbox"><div><b>⚠ 응답 독촉</b><p>‘${esc(e.name)}’ 응답이 아직 없습니다.<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> 전에 수락 · 시간 조정 · 거절 중 하나를 눌러 주세요.</p></div><button class="sm" data-act="nagok" data-id="${esc(e.id)}" data-v="${esc(e.nagAt)}">확인</button></div>`).join('')}${list.length?`<div class="list">${list.map(vAsk).join('')}</div>`:'<div class="pan">응답할 대회가 없습니다. 새 대회가 올라오면 여기에 표시됩니다.</div>'}
+  return `${urg.map(e=>`<div class="nagbox urgb"><div><b>🚨 긴급 배정 요청</b><p>‘${esc(DN(e))}’ ${esc(dates(e).map(fMD).join(', '))}${e.venue?' · '+esc(e.venue):''}<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> · 가능하면 바로 수락해 주세요.</p></div></div>`).join('')}${nags.filter(e=>!e.urgent).map(e=>`<div class="nagbox"><div><b>⚠ 응답 독촉</b><p>‘${esc(DN(e))}’ 응답이 아직 없습니다.<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> 전에 수락 · 시간 조정 · 거절 중 하나를 눌러 주세요.</p></div><button class="sm" data-act="nagok" data-id="${esc(e.id)}" data-v="${esc(e.nagAt)}">확인</button></div>`).join('')}${list.length?`<div class="list">${list.map(vAsk).join('')}</div>`:'<div class="pan">응답할 대회가 없습니다. 새 대회가 올라오면 여기에 표시됩니다.</div>'}
   ${visible().some(e=>e.status==='final')?`<p class="muted" style="margin-top:16px">최종 배정이 나온 대회는 ‘최종 배정 게시판’에서 볼 수 있습니다.</p>`:''}`;
 }
 function vAsk(e){
   const r=respOf(e.id,me),lock=closed(e),adj=ui.adj===e.id||(r?.s==='adj'&&ui.adj!=='x'+e.id);
   const mine=r?.m||[];
-  return `<div class="box${(e.nagAt||e.urgent)&&!r&&!lock?' nagc':''}"><b style="font-size:18px">${e.urgent?'<span class="utag">긴급</span>':''}${esc(e.name)}</b> ${!r&&!lock?`<span class="tag r">${e.nagAt?'응답 독촉':'응답 필요'}</span>`:''}
+  return `<div class="box${(e.nagAt||e.urgent)&&!r&&!lock?' nagc':''}"><b style="font-size:18px">${e.urgent?'<span class="utag">긴급</span>':''}${esc(DN(e))}</b> ${!r&&!lock?`<span class="tag r">${e.nagAt?'응답 독촉':'응답 필요'}</span>`:''}
   <div class="muted">${esc(dates(e).map(fMD).join(', '))} · ${esc(e.venue||'')}${gamesOf(e)?` · ${esc(gamesOf(e))}경기`:''}${e.needed?` · 필요 ${esc(e.needed)}명`:''}</div>
   <div class="muted">응답 마감 <b style="color:var(--ink)">${esc(fDL(e.deadline))}</b>${lock?' · 마감됨':''}</div>
   ${(e.matches||[]).length?`<details style="margin:6px 0"><summary style="cursor:pointer;min-height:36px">경기 일정 ${e.matches.length}경기</summary>${matches(e).map(m=>`<span class="tag">${fMD(m.date)} ${esc([m.time,m.venue].filter(Boolean).join(' '))}</span>`).join('')}</details>`:''}
@@ -1030,6 +1076,9 @@ function act(a,id,el){
   if(!['delev','delsample','delref'].includes(a))ui.del=null;
   switch(a){
     case'swap':ui.view=ui.view==='admin'?'ref':'admin';ui.tab='';break;
+    case'calmv':{const [y,m]=ui.calM.split('-').map(Number),x=new Date(y,m-1+(+id),1);ui.calM=`${x.getFullYear()}-${p2(x.getMonth()+1)}`;break}
+    case'calday':ui.calD=ui.calD===id?'':id;break;
+    case'calev':if(ui.view==='admin'){ui.tab='events';ui.ev=id;ui.sub='info'}else{const e=events[id];ui.tab=e&&e.status==='final'?'board':'inbox'}scrollTo(0,0);break;
     case'open':ui.sub=ui.ev&&ui.sub?ui.sub:'info';ui.ev=id;draft=null;break;
     case'back':ui.ev=null;draft=null;break;
     case'sub':ui.sub=id;break;
@@ -1080,7 +1129,7 @@ function act(a,id,el){
     case'dlquick':{if(String(id).startsWith('h')){const x=new Date(Date.now()+(+id.slice(1))*3600e3);const d=infoDraft[ev.id]||{};d.deadline=`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}T${p2(x.getHours())}:${p2(Math.floor(x.getMinutes()/10)*10)}`;infoDraft[ev.id]=d;break}const f=dates(ev)[0];if(!f){toast('일정을 먼저 넣어 주세요');return}const x=new Date(f+'T12:00:00');x.setDate(x.getDate()-(+id));const d=infoDraft[ev.id]||{};const t=normT($('#i-dl-t')?.value)||'18:00';d.deadline=`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}T${t}`;infoDraft[ev.id]=d;break}
     case'infosave':{const name=$('#i-name').value.trim();if(!name){toast('대회명을 입력하세요');$('#i-name').focus();return}
       const rawdl=$('#i-dl-d').value.trim();if(rawdl&&!parseMD(rawdl,dates(ev)[0]||'')){toast('응답 마감 날짜를 달력에서 골라 주세요');$('#i-dl-d').focus();return}
-      const venues=readVenues().filter(v=>v.n);let nd=$('#i-needed').value;if(nd===''&&venues.some(v=>v.k))nd=String(venues.reduce((a,v)=>a+(+v.k||0),0));const gm=$('#i-games').value;Object.assign(ev,{venues,name,games:gm===''?'':+gm,venue:$('#i-venue').value.trim(),needed:nd===''?'':+nd,deadline:dlVal(),gather:normT($('#i-gather').value)||$('#i-gather').value.trim(),notice:$('#i-notice').value,urgent:!!$('#i-urgent')?.checked});
+      const venues=readVenues().filter(v=>v.n);let nd=$('#i-needed').value;if(nd===''&&venues.some(v=>v.k))nd=String(venues.reduce((a,v)=>a+(+v.k||0),0));const gm=$('#i-games').value;Object.assign(ev,{div:document.querySelector('input[name=i-div]:checked')?.value||'',venues,name,games:gm===''?'':+gm,venue:$('#i-venue').value.trim(),needed:nd===''?'':+nd,deadline:dlVal(),gather:normT($('#i-gather').value)||$('#i-gather').value.trim(),notice:$('#i-notice').value,urgent:!!$('#i-urgent')?.checked});
       saveEv(ev);infoEd[ev.id]=false;delete infoDraft[ev.id];toast(ev.deadline?'대회 정보를 저장했습니다':'저장했습니다. 공개하려면 응답 마감도 넣어 주세요');if(!ev.deadline)infoEd[ev.id]=true;break}
     case'simresp':{const pool=sortedRoster().filter(r=>!r.off&&!uidOf(r.id)).sort(()=>Math.random()-.5);
       const n=Math.min(pool.length,Math.max(12,(+ev.needed||slots(ev)||8)*2));let y=0,a2=0,no=0;
@@ -1094,7 +1143,7 @@ function act(a,id,el){
       toast(`가상 응답 ${n}명: 수락 ${y} · 조정 ${a2} · 거절 ${no}`);break}
     case'copy':copyText($('#'+id).value);return;
     case'nagtext':{const ids=sortedRoster().filter(r=>!respR(ev,r.id)).map(r=>r.id);const ds=dates(ev);
-      let t=`[ 심판배정 ] 응답 요청\n\n대회명: ${ev.name}\n일정: ${ds.length>1?fMD(ds[0])+' ~ '+fMD(ds[ds.length-1]):ds.map(fMD).join('')}\n장소: ${ev.venue||''}\n`;if(ev.deadline)t+=`응답 마감: ${fDL(ev.deadline)}\n`;
+      let t=`[ 심판배정 ] 응답 요청\n\n대회명: ${DN(ev)}\n일정: ${ds.length>1?fMD(ds[0])+' ~ '+fMD(ds[ds.length-1]):ds.map(fMD).join('')}\n장소: ${ev.venue||''}\n`;if(ev.deadline)t+=`응답 마감: ${fDL(ev.deadline)}\n`;
       t+=`\n아직 응답하지 않으셨습니다.\n앱에서 수락 / 시간 조정 / 거절을 눌러 주세요.\n${APP_URL}\n\n미응답 (${ids.length}명): ${ids.map(nm).join(', ')}`;ev.nagAt=nowL();saveEv(ev);copyText(t,'독촉 문구를 복사했고, 미응답자 앱에 강조 알림을 띄웠습니다');break}
     case'nagphones':copyText(sortedRoster().filter(r=>!respR(ev,r.id)).map(r=>`${r.name} ${r.phone||''}`.trim()).join('\n'),'미응답자 연락처를 복사했습니다');return;
     case'copyphones':copyText(assignedOrder(ev).map(i=>`${nm(i)} ${R(i)?.phone||''}`.trim()).join('\n'),'연락처 목록을 복사했습니다');return;
@@ -1133,8 +1182,8 @@ function act(a,id,el){
       if(!ex){const r={id:uid(),name:p.name,grade:g,phone:fmtPhone(p.phone),memo:'앱 가입 신청',off:false};roster[r.id]=r;p.rid=r.id}else p.rid=ex.id;
       delete p.req;put('profiles/'+id,p);saveRoster();toast(`${p.name} 님을 명단에 추가했습니다`);break}
     case'jno':{const p=profiles[id];if(!p)return;delete p.req;p.rej=nowL();put('profiles/'+id,p);toast('가입 신청을 거절했습니다');break}
-    case'grole':gateRole=id;gateErr='';break;
-    case'gadminlogin':{if(!FB)return;gE=($('#g-email')?.value||'').trim();const pw=$('#g-pw')?.value||'';if(!gE||!pw){gateErr='이메일과 비밀번호를 입력해 주세요.';render();return}
+    case'grole':gateRole=id;gateErr='';if(id==='admin'&&gE)setTimeout(()=>$('#g-pw')?.focus(),60);break;
+    case'gadminlogin':{if(!FB)return;gE=($('#g-email')?.value||'').trim();try{if($('#g-save')?.checked&&gE)localStorage.setItem('cfa:aem',gE);else localStorage.removeItem('cfa:aem')}catch(e){}const pw=$('#g-pw')?.value||'';if(!gE||!pw){gateErr='이메일과 비밀번호를 입력해 주세요.';render();return}
       (async()=>{const before=CFA_FB.user()?.uid;const r=await CFA_FB.adminLogin(gE,pw);
         const m={badpw:'비밀번호가 맞지 않습니다.',weak:'비밀번호는 6자 이상으로 정해 주세요.',bademail:'이메일 주소를 확인해 주세요.',many:'시도가 너무 많습니다. 잠시 후 다시 해 주세요.',err:'연결에 실패했습니다. 인터넷 연결을 확인해 주세요.'}[r];
         if(m){gateErr=m;render();return}
@@ -1175,6 +1224,7 @@ document.addEventListener('click',e=>{
   act(b.dataset.act,b.dataset.id,b);
 });
 document.addEventListener('change',async e=>{
+  if(e.target.id==='pubph'&&PHONE_OK){pubKeys(e.target.checked);toast(e.target.checked?'회원 명단에 연락처를 보여 줍니다':'회원 명단에 이름·급수만 보여 줍니다');render();return}
   const el=e.target,ev=cur();
   if(el.id==='rosterfile'||el.id==='schedfile'){const f=el.files?.[0];if(!f)return;
     try{toast('파일을 읽는 중…');const rows=await readSheet(f);
@@ -1217,10 +1267,11 @@ async function boot(){
   if(admin){
     listenCol('profiles');listenCol('resp');
     listenDoc('roster/all','roster',v=>{const o=v?.items||{};const ch=JSON.stringify(o)!==JSON.stringify(roster);roster=o;return ch});
-    listenDoc('keys/all','keys',v=>{keymap=v?.map||{};return false});
+    listenDoc('keys/all','keys',v=>{keymap=v?.map||{};keyDoc=v||{};return false});
     window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
   }else{
     listenDoc('profiles/'+me,'profiles',v=>{const ch=JSON.stringify(v)!==JSON.stringify(profiles[me]??null);if(v)profiles[me]=v;else delete profiles[me];return ch});
+    listenDoc('keys/all','pub',v=>{const ch=JSON.stringify(v)!==JSON.stringify(pub);pub=v;return ch});
     listenDoc('resp/'+me,'resp',v=>{const ch=JSON.stringify(v)!==JSON.stringify(resps[me]??null);if(v)resps[me]=v;else delete resps[me];return ch});
   }
   const w=setInterval(()=>{if(mode!=='loading'){clearTimeout(lt);clearInterval(w)}},300);
