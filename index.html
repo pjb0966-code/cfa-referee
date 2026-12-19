@@ -280,7 +280,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261219094817';window.cfaCheckVer=function(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_VER&&sessionStorage.getItem('cfa:rv')!==j.v){sessionStorage.setItem('cfa:rv',j.v);var go=function(){location.reload()};if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){})};
+window.APP_VER='20261219101104';window.cfaCheckVer=function(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_VER&&sessionStorage.getItem('cfa:rv')!==j.v){sessionStorage.setItem('cfa:rv',j.v);var go=function(){location.reload()};if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){})};
 addEventListener('load',function(){window.cfaCheckVer()});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')window.cfaCheckVer()});
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});})();</script>
 </head>
@@ -537,14 +537,15 @@ let xlsxP=null;
 
 // ── 전국대회 자동 채우기 (엑셀 · 이미지 글자 읽기) ──
 const pad2=n=>String(n).padStart(2,'0');
-const NY=t=>+((/20\d\d/.exec(t)||[])[0]||new Date().getFullYear());
+const NY=t=>{const m=/20\d\d/.exec(t);return m?+m[0]:null};
+const autoY=(m,d)=>{const n=new Date(),y=n.getFullYear(),dt=new Date(y,+m-1,+d);return (n-dt)>45*864e5?y+1:y};
 const mkD=(y,m,d)=>(+m>=1&&+m<=12&&+d>=1&&+d<=31)?`${y}-${pad2(m)}-${pad2(d)}`:'';
 function rangeIn(str,Y0){const full=/(20\d\d)\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?/g;full.lastIndex=0;let m=full.exec(str);let y,mo,s1;
-  if(m){y=m[1];mo=m[2];s1=mkD(y,m[2],m[3])}else{const k=/(?<![\d.])(\d{1,2})\s*[.월/]\s*(\d{1,2})\s*일?(?![\d])/.exec(str);if(!k)return null;y=Y0;mo=k[1];s1=mkD(y,k[1],k[2]);m={index:k.index,0:k[0]}}
+  if(m){y=m[1];mo=m[2];s1=mkD(y,m[2],m[3])}else{const k=/(?<![\d.])(\d{1,2})\s*[.월/]\s*(\d{1,2})\s*일?(?![\d])/.exec(str);if(!k)return null;y=Y0??autoY(k[1],k[2]);mo=k[1];s1=mkD(y,k[1],k[2]);m={index:k.index,0:k[0]}}
   if(!s1)return null;const rest=str.slice(m.index+m[0].length);
   const t=/^\s*(?:\([^)]*\))?\s*[~-]\s*(?:(20\d\d)\s*[.\-/년]\s*)?(?:(\d{1,2})\s*[.\-/월]\s*)?(\d{1,2})\s*일?(?:\s*\([^)]*\))?/.exec(rest);
   let e1=s1,len=m[0].length;if(t){e1=mkD(t[1]||y,t[2]||mo,t[3])||s1;if(e1<s1)e1=mkD(+y+1,t[2]||mo,t[3])||s1;len+=t[0].length}
-  return {s:s1,e:e1,i:m.index,len}}
+  return {s:s1,e:e1,i:m.index,len,rg:!!t,full:!!m[1]||/월/.test(m[0])}}
 const DIVOF=T=>/대학|U-?2[0-3]\b/.test(T)?'대학부':/초등|유소년|U-?1[0-2]\b/.test(T)?'초등부':/중등|중학|U-?1[45]\b/.test(T)?'중등부':/고등|고교|U-?1[78]\b/.test(T)?'고등부':/동호인|생활체육|클럽리그|일반부|K7|디비전/.test(T)?'동호인':'';
 const cleanNm=x=>(x||'').replace(/^\s*(?:\d{1,2}\s*[.)]\s+|[-·•|]\s*)/,'').replace(/^[「『"']+|[」』"']+$/g,'').replace(/[\s|,·:-]+$/,'').trim();
 function natParse(text){
@@ -578,10 +579,10 @@ function natParseCards(text){
 // 표·목록처럼 대회가 여러 개면 줄마다 하나씩
 function natParseList(text){
   const T=text.replace(/\r/g,'').replace(/[∼〜～]/g,'~').replace(/[－–—]/g,'-');const Y0=NY(T);
-  const L=[];for(const raw of T.split('\n')){const l=raw.replace(/\s+/g,' ').trim();if(!l||/(마감|접수|회신)/.test(l))continue;const r=rangeIn(l,Y0);if(!r)continue;
+  const L=[];for(const raw of T.split('\n')){const l=raw.replace(/\s+/g,' ').trim();if(!l||/(마감|접수|회신)/.test(l))continue;const r=rangeIn(l,Y0);if(!r||(!r.rg&&!r.full))continue;
     const before=cleanNm(l.slice(0,r.i)),after=cleanNm(l.slice(r.i+r.len));
-    const name=before.length>=4?before:after;const venue=before.length>=4?after:'';
-    if(name.length>=4&&/[가-힣]/.test(name))L.push({name,venue,s:r.s,e:r.e,div:DIVOF(l)})}
+    const okB=/[가-힣A-Za-z]{2,}/.test(before);const name=okB?before:after;const venue=okB?after:'';
+    if(name.length>=2&&/[가-힣]{2,}/.test(name))L.push({name,venue:venue.replace(/^미정$/,''),s:r.s,e:r.e,div:DIVOF(l)||DIVOF(T)})}
   return L}
 function natFromRows(rows){
   const isH=c=>String(c||'').replace(/\s/g,'');const H=rows.findIndex(r=>r.some(c=>/^(대회명|대회|명칭|리그명|대회이름)$/.test(isH(c)))&&r.some(c=>/^(기간|일정|일자|날짜|일시|대회기간|시작일|시작)$/.test(isH(c))));if(H<0)return [];
@@ -600,8 +601,9 @@ async function natOCR(file,st){
   const base=new URL('vendor/ocr/',location.href).href;
   const w=await Tesseract.createWorker(['kor','eng'],1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,
     logger:m=>{if(m.status==='recognizing text')st(`글자 읽는 중… ${Math.round(m.progress*100)}%`);else if(/load|initializ/.test(m.status))st('처음 한 번은 준비에 조금 걸려요…')}});
-  try{let src=file;try{const bm=await createImageBitmap(file);const k=Math.max(0.5,Math.min(bm.width<1000?2:1,2200/bm.width,12e6/(bm.width*bm.height)));const c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;const x=c.getContext('2d');x.filter='grayscale(1)';x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);src=c}catch(e){}
-    const r=await w.recognize(src);return r.data.text.replace(/\[\s*[4uU0O]{0,2}\s*1\s*([0-2])\s*1?\s*\]/g,(m,d)=>'[U1'+d+']')}finally{w.terminate()}}
+  try{let src=file;try{const bm=await createImageBitmap(file);const k=Math.max(0.5,Math.min(bm.width<1000?2:1,2200/bm.width,12e6/(bm.width*bm.height)));const c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;const x=c.getContext('2d');let Lm=255;try{const sc=document.createElement('canvas');sc.width=64;sc.height=Math.max(1,Math.round(64*bm.height/bm.width));const sx=sc.getContext('2d');sx.drawImage(bm,0,0,sc.width,sc.height);const d=sx.getImageData(0,0,sc.width,sc.height).data;let a=0;for(let i=0;i<d.length;i+=4)a+=.299*d[i]+.587*d[i+1]+.114*d[i+2];Lm=a/(d.length/4)}catch(e){}
+      x.filter='grayscale(1)'+(Lm<110?' invert(1) contrast(1.4)':'');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);src=c}catch(e){}
+    const r=await w.recognize(src);return r.data.text.replace(/\[\s*[4uU0O]{0,2}\s*1\s*([0-2])\s*1?\s*\]/g,(m,d)=>'[U1'+d+']').replace(/(^|\s)[40OoU]1([0-9])(?=\s|$)/gm,(m,p,d)=>p+'U1'+d)}finally{w.terminate()}}
 async function pdfText(file){
   if(!FB)throw new Error('PDF 읽기는 실제 앱에서만 됩니다');
   const base=new URL('vendor/pdf/',location.href).href;const pdf=await import(base+'pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
