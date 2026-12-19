@@ -381,7 +381,7 @@ let dirty=false;
 const busyField=()=>{const a=document.activeElement;return a&&$('#app').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='file'};
 function soft(){if(busyField()){const a=document.activeElement;
     // 입력 중인 양식(대회 정보·배정표·수정칸)은 그대로 두고, 그 밖의 칸이면 화면을 새로 그린 뒤 커서를 되돌립니다
-    if(!a.id||/^(i-|e-|n-|p-|g-|jg-)/.test(a.id)||a.closest('table.grid,.vrow')){dirty=true;return}
+    if(!a.id||/^(i-|e-|n-|n2-|ne-|p-|g-|jg-)/.test(a.id)||a.closest('table.grid,.vrow')){dirty=true;return}
     const id=a.id,v=a.value,st=a.selectionStart,en=a.selectionEnd;render();const b=document.getElementById(id);
     if(b){if(b.value!==v)b.value=v;b.focus();try{b.setSelectionRange(st,en)}catch(e){}}return}
   render()}
@@ -1190,7 +1190,15 @@ function vNatAdmin(n){const ds=dates(n),conf=n.conf||{};
   for(const u of Object.keys(resps)){const rid=profiles[u]?.rid;if(!rid)continue;for(const d of natAns(n.id,u))if(byDay[d])byDay[d].push(rid)}
   const allR=[...new Set(Object.values(byDay).flat())].sort((a,b)=>(+R(a)?.grade||5)-(+R(b)?.grade||5)||nm(a).localeCompare(nm(b),'ko'));
   hero(esc(DN(n)),`${esc(fMD(ds[0]||''))}${ds.length>1?' ~ '+esc(fMD(ds.slice(-1)[0])):''} · ${esc(n.venue||'')}${n.deadline?' · 마감 '+esc(fMD(n.deadline)):''}`,`<button class="ghost" data-act="natback">← 전국대회 목록</button>`,sx(allR.length,'참석 가능')+sx(Object.keys(conf).length,'확정'));
-  let h=`${n.memo?`<p class="muted">${esc(n.memo)}</p>`:''}<div class="row" style="margin-bottom:12px"><button data-act="natstatus">${n.status==='open'?'신청 마감하기':'다시 신청 받기'}</button><button data-act="natcopy">참석 가능 명단 복사</button><button class="dan" data-act="${ui.del===n.id?'natdel2':'natdel'}">${ui.del===n.id?'정말 지울까요?':'지우기'}</button></div>
+  if(ui.natEdit===n.id)return `<div class="box iform"><h3 style="margin-top:0">전국대회 내용 수정</h3>
+  <div class="divsel"><span class="lbl">구분</span><div class="seg" role="radiogroup">${NDIVS.map(d=>`<label><input type="radio" name="ne-div" value="${d}" ${n.div===d?'checked':''}><span>${d}</span></label>`).join('')}</div></div>
+  <label>대회명<input id="ne-name" lang="ko" value="${esc(n.name)}"></label>
+  <label>장소<input id="ne-venue" lang="ko" value="${esc(n.venue||'')}"></label>
+  <div class="drange"><label>시작일<input type="date" id="ne-s" value="${ds[0]||''}"></label><span class="tilde">~</span><label>종료일<input type="date" id="ne-e" value="${ds.slice(-1)[0]||''}"></label></div>
+  <label>신청 마감<input type="date" id="ne-dl" value="${n.deadline||''}"></label>
+  <label>내용 <small class="muted">(선택)</small><textarea id="ne-memo" rows="3">${esc(n.memo||'')}</textarea></label>
+  <div class="row" style="margin-top:10px"><button class="pri" data-act="natesave">저장</button><button data-act="natecancel">취소</button></div></div>`;
+  let h=`${n.memo?`<p class="muted">${esc(n.memo)}</p>`:''}<div class="row" style="margin-bottom:12px"><button class="pri" data-act="natedit">✏️ 내용 수정</button><button data-act="natstatus">${n.status==='open'?'신청 마감하기':'다시 신청 받기'}</button><button data-act="natcopy">참석 가능 명단 복사</button><button class="dan" data-act="${ui.del===n.id?'natdel2':'natdel'}">${ui.del===n.id?'정말 지울까요?':'지우기'}</button></div>
   <h3>날짜별 참석 가능</h3><div class="natdays">${ds.map(d=>`<div class="natday"><b>${esc(fMD(d))}</b> <span class="muted">${byDay[d].length}명</span><div>${byDay[d].map(r=>`<span class="tag${conf[r]?' g':''}">${esc(nm(r))} ${esc(R(r)?.grade||'')}급</span>`).join('')||'<span class="muted">없음</span>'}</div></div>`).join('')}</div>
   <h3>참가 심판 확정 · 활동 기록</h3><p class="muted" style="margin-top:0">확정을 체크하면 그 심판의 ‘내 정보’에 이 대회가 기록됩니다. 대회가 끝나면 포지션별 경기 수를 넣어 주세요.</p>
   <div class="natconf"><div class="nch"><span>심판</span><span>확정</span>${POS3.map(k=>`<span>${k}</span>`).join('')}</div>
@@ -1296,6 +1304,11 @@ function act(a,id,el){
     case'yr':ui.year=String(+ui.year+(+id));render();break;
     case'nattog':ui.natOpen=ui.natOpen===id?null:id;ui.natPick=null;break;
     case'natpick':ui.natPick=id;ui.natDraft=[...natAns(id,me)];break;
+    case'natedit':ui.natEdit=ui.nat;break;
+    case'natecancel':ui.natEdit=null;break;
+    case'natesave':{const n=nats[ui.nat];if(!n)return;const name=$('#ne-name').value.trim(),s1=$('#ne-s').value,s2=$('#ne-e').value||s1;if(!name||!s1){toast('대회명과 시작일을 넣어 주세요');return}
+      const t=mkNat({name,s:s1,e:s2});Object.assign(n,{div:document.querySelector('input[name=ne-div]:checked')?.value||'',name,venue:$('#ne-venue').value.trim(),dates:t.dates,deadline:$('#ne-dl').value||'',memo:$('#ne-memo').value.trim()});
+      put('events/'+n.id,n);ui.natEdit=null;toast('수정했습니다');break}
     case'natcancel':ui.natPick=null;break;
     case'natok':{const n=nats[id];if(!n||n.status!=='open')return;const rr=resps[me]=resps[me]||{uid:me,ev:{}};rr.nat=rr.nat||{};const d=[...(ui.natDraft||[])].sort();
       if(!d.length){toast('날짜를 하나 이상 골라 주세요');return}rr.nat[id]={d,at:nowL()};put('resp/'+me,rr);ui.natPick=null;toast(`${d.length}일 참가를 요청했어요`);break}
