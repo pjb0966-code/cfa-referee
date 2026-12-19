@@ -273,6 +273,8 @@ button.urg{background:#c8102e;color:#fff;border-color:#c8102e;font-weight:700}.u
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
+window.APP_VER='20261219062122';window.cfaCheckVer=function(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_VER&&sessionStorage.getItem('cfa:rv')!==j.v){sessionStorage.setItem('cfa:rv',j.v);var go=function(){location.reload()};if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){})};
+addEventListener('load',function(){window.cfaCheckVer()});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')window.cfaCheckVer()});
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});})();</script>
 </head>
 <body lang="ko">
@@ -1462,6 +1464,7 @@ function act(a,id,el){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('.gate')&&e.target.tagName==='INPUT'){e.preventDefault();act(FB&&gateRole==='admin'?'gadminlogin':'glogin')}});
 document.addEventListener('click',e=>{
+  {const ab=e.target.closest('[data-act]');if(ab&&['glogin','gadminlogin','gadmin'].includes(ab.dataset.act))setTimeout(()=>window.cfaCheckVer?.(),1500)}
   if(e.target.closest('[data-act=goback]')){if(hasHist)history.back();else goBack();return}
   const t=e.target.closest('[data-tab]');if(t){const k=t.dataset.tab;if(k==='all'){if(ui.ev)ui.lastEv=ui.ev;ui.ev=null;ui.tab='events'}else if(k==='events'){if(!ui.ev&&ui.lastEv&&events[ui.lastEv])ui.ev=ui.lastEv;ui.tab='events'}else ui.tab=k;ui.del=null;ui.q='';draft=null;render();scrollTo(0,0);return}
   const b=e.target.closest('[data-act]');if(!b||b.disabled||(mode!=='db'&&b.dataset.act!=='swap'&&!(mode==='auth'&&['grole','glogin','gadminlogin','gpwreset','logout','install','iosguide','copyurl'].includes(b.dataset.act))))return;if(b.tagName==='A')e.preventDefault();
