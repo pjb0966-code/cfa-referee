@@ -267,7 +267,7 @@ button.urg{background:#c8102e;color:#fff;border-color:#c8102e;font-weight:700}.u
 #hero .in{padding:16px 14px 14px}#hero h2{font-size:24px;letter-spacing:-.5px}#hero .lead{font-size:13.5px;margin-top:6px;line-height:1.45}#hero .stat{margin-top:12px;padding-top:10px;gap:16px}#hero .stat b{font-size:20px}#hero .stat div{font-size:12px}#hero .hrow{gap:10px}#hero .hrow button{padding:9px 13px;font-size:14px}
 main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8px}footer div{padding:14px 14px;font-size:12px}}
 @media(max-width:560px){.who span,#who span{display:none}}@media(max-width:380px){.brand strong{font-size:15px}}
-.pubbtn{background:#c8102e!important;border-color:#c8102e!important;color:#fff!important;font-weight:800}.evhead{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.evmore{display:inline-block;margin-left:6px;font-size:13px;color:#1c3a8a;font-weight:700;white-space:nowrap}.evinfo{background:#f6f8fc;border-radius:12px;padding:12px;margin:10px 0}</style>
+.pubbtn{background:#c8102e!important;border-color:#c8102e!important;color:#fff!important;font-weight:800}.evhead{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.evmore{display:inline-block;margin-left:6px;font-size:13px;color:#1c3a8a;font-weight:700;white-space:nowrap}.evinfo{background:#f6f8fc;border-radius:12px;padding:12px;margin:10px 0}.ntcbox{background:#fff8e6;border:1px solid #f3dc9a;border-radius:12px;padding:12px 14px;margin:10px 0}.ntcbox>b{display:block;font-size:14px;margin-bottom:6px;color:#7a5200}.ntc{list-style:none;margin:4px 0 0;padding:0}.ntc li{position:relative;padding-left:14px;margin:0 0 7px;line-height:1.6;font-size:14.5px;word-break:keep-all;overflow-wrap:anywhere}.ntc li:last-child{margin-bottom:0}.ntc li::before{content:'';position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:#c8a030}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d1b4f">
@@ -280,7 +280,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261219064421';window.cfaCheckVer=function(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_VER&&sessionStorage.getItem('cfa:rv')!==j.v){sessionStorage.setItem('cfa:rv',j.v);var go=function(){location.reload()};if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){})};
+window.APP_VER='20261219064932';window.cfaCheckVer=function(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_VER&&sessionStorage.getItem('cfa:rv')!==j.v){sessionStorage.setItem('cfa:rv',j.v);var go=function(){location.reload()};if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){})};
 addEventListener('load',function(){window.cfaCheckVer()});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')window.cfaCheckVer()});
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});})();</script>
 </head>
@@ -978,7 +978,7 @@ function vInfo(ev){
   <label>공지사항 <small class="muted">(한 줄에 하나씩, 최종 공지에 ※가 붙습니다)</small><textarea id="i-notice" rows="4">${esc(f.notice??DEF_NOTICE)}</textarea></label>
   <div class="row"><button class="pri" data-act="infosave">확인 (저장)</button>${ev.name!=='새 대회'?'<button data-act="infocancel">취소</button>':''}</div></div>`
   :`<div class="box"><div class="g2">${row('구분',esc(ev.div||'-'))}${row('대회명',esc(ev.name))}${row('장소',esc(ev.venue))}${VEN(ev).length?row('구장',esc(vSum(ev))):''}${row('일정',esc(ds.map(fMD).join(', ')))}${row('경기 수',gamesOf(ev)?gamesOf(ev)+'경기':'')}${row('필요 인원',ev.needed?esc(ev.needed)+'명':'')}${row('응답 마감',esc(fDL(ev.deadline)))}${row('집결 시간',esc(ev.gather))}</div>
-  <div style="margin-top:12px"><span class="muted">공지사항</span><p style="margin:2px 0 0;white-space:pre-line">${esc(ev.notice??DEF_NOTICE)}</p></div>
+  <div style="margin-top:12px"><span class="muted">공지사항</span>${noticeHTML(ev.notice??DEF_NOTICE)}</div>
   <div class="row" style="margin-top:12px"><button class="nv" data-act="infoedit">수정</button>${(ev.status||'draft')==='draft'?((ev.dates||[]).length&&ev.deadline?'<button class="pri pubbtn" data-act="openev">📢 심판에게 공개하기</button>':'<span class="warn" style="font-size:13px;align-self:center">공개하려면 일정과 응답 마감을 넣어 주세요</span>'):'<span class="tag g" style="align-self:center">공개됨</span>'}<button data-act="newev">+ 다른 대회 추가</button></div></div>`;
   return `${form}
   <h3>최종 배정 방식</h3>
@@ -1099,7 +1099,7 @@ function vBoard(){
     ${mineT?`<div class="banner" style="margin:10px 0"><b>이 대회에 배정되었습니다${e.final.pv?.[rid]?' · '+esc(e.final.pv[rid]):''}</b></div>`:''}
     ${e.final.pv?`<div class="vgrp">${[...(e.final.vorder||[]),''].map(vn=>{const ids=e.final.ids.filter(id=>(e.final.pv[id]||'')===vn);return ids.length?`<div><b>${esc(vn||'구장 미정')}</b> <span class="muted">${ids.length}명</span><div>${ids.map(id=>`<span class="tag ${rid&&id===rid?'g':''}">${esc(e.final.names[e.final.ids.indexOf(id)])}</span>`).join('')}</div></div>`:''}).join('')}</div>`:`<p style="margin:8px 0">${esc(e.final.names.join(', '))}</p>`}
     ${e.final.rows.length?`<details><summary style="cursor:pointer;min-height:36px">경기별 배정표</summary><div class="list" style="margin-top:8px">${e.final.rows.map(r=>`<div class="match ${rid&&r.roles.some(x=>x[2]===rid)?'me':''}"><div><b>${fMD(r.date)} ${esc(r.time)}</b> ${r.venue?`<span class="tag b">${esc(r.venue)}</span>`:''}${esc(r.title)}</div><div>${r.roles.map(x=>`<span class="tag ${rid&&x[2]===rid?'g':''}">${esc(x[0])} ${esc(x[1])}</span>`).join('')}</div></div>`).join('')}</div></details>`:''}
-    <p class="muted" style="margin-bottom:0">${esc((e.notice??DEF_NOTICE).replace(/\n\s*/g,' '))}</p></div>`}).join('')}</div>`:'<div class="pan">아직 게시된 최종 배정이 없습니다.</div>'}`;
+    ${noticeItems(e.notice??DEF_NOTICE).length?`<div class="ntcbox">${noticeHTML(e.notice??DEF_NOTICE)}</div>`:''}</div>`}).join('')}</div>`:'<div class="pan">아직 게시된 최종 배정이 없습니다.</div>'}`;
 }
 
 /* 담당자: 심판 명단 */
@@ -1241,6 +1241,14 @@ function vMembers(){
   if(!all.length)return '<p class="muted">명단을 불러오는 중이거나 아직 등록된 명단이 없습니다.</p>';
   return `<div class="row" style="margin:0 0 10px"><input id="q" lang="ko" placeholder="이름${src.ph?' · 연락처':''} 검색" value="${esc(ui.q)}" style="flex:1 1 200px"></div>
   <div class="mlist">${list.map(m=>`<div class="mrow"><span class="mno">${all.indexOf(m)+1}</span><b>${esc(m.n)}</b><span class="mg">${esc(m.g)}급</span>${src.ph&&m.p?`<a class="mtel" href="tel:${esc(digits(m.p))}">📞 ${esc(m.p)}</a>`:''}</div>`).join('')}</div>${list.length?'':'<p class="muted">검색 결과가 없습니다.</p>'}`}
+// 공지사항 자동 정리: 줄·문장 단위로 나누고 기호를 통일
+function noticeItems(t){const out=[];
+  for(let l of String(t||'').replace(/\r/g,'').split('\n')){l=l.replace(/\s+/g,' ').trim();if(!l)continue;
+    l=l.replace(/^(?:[※*•·▪▶►\-–—>]+|\d{1,2}\s*[.)]|[①-⑳]|[가-하]\s*[.)])\s*/,'').trim();if(!l)continue;
+    const parts=l.length>38?l.split(/(?<=(?:다|요|함|음|임|것|바람|바랍니다|주세요|합니다)[.!]?)\s+(?=\S)|(?<=[.!?])\s+(?=[가-힣A-Za-z0-9(])/):[l];
+    for(const p of parts){const x=p.trim();if(!x)continue;const prev=out[out.length-1];if(prev&&/(고|며|서|면|는데|하여|하시고|그리고|및|,)$/.test(prev)&&(prev+' '+x).length<=60)out[out.length-1]=prev+' '+x;else out.push(x)}}
+  return out}
+const noticeHTML=t=>{const L=noticeItems(t);return L.length?`<ul class="ntc">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''};
 function vInbox(){
   const list=visible().filter(e=>e.status==='open').sort((a,b)=>(!!b.urgent-!!a.urgent)||(dates(a)[0]||'').localeCompare(dates(b)[0]||''));
   hero('대회 알림','새 대회에 수락 · 거절 · 시간 조정으로 응답해 주세요.','',myRid()?sx(list.filter(e=>!respOf(e.id,me)&&!closed(e)).length,'응답 필요')+sx(list.length,'모집 중'):'');
@@ -1255,7 +1263,7 @@ function vAsk(e){
   const r=respOf(e.id,me),lock=closed(e),adj=ui.adj===e.id||(r?.s==='adj'&&ui.adj!=='x'+e.id);
   const mine=r?.m||[];
   const op=ui.evOpen===e.id,vs=(e.venues||[]).filter(v=>v.n);
-  const info=op?`<dl class="ninfo evinfo">${e.div?`<dt>구분</dt><dd>${esc(e.div)}</dd>`:''}<dt>일정</dt><dd>${esc(dates(e).map(fMD).join(', ')||'미정')}</dd>${e.venue?`<dt>장소</dt><dd>${esc(e.venue)}</dd>`:''}${vs.length?`<dt>구장</dt><dd>${vs.map(v=>esc(v.n)+(v.k?` (${esc(v.k)}명)`:'')).join(', ')}</dd>`:''}${gamesOf(e)?`<dt>경기 수</dt><dd>${esc(gamesOf(e))}경기</dd>`:''}${e.needed?`<dt>필요 인원</dt><dd>${esc(e.needed)}명</dd>`:''}${e.gather?`<dt>집결 시간</dt><dd>${esc(e.gather)}</dd>`:''}<dt>응답 마감</dt><dd>${esc(fDL(e.deadline))}</dd>${(e.notice??DEF_NOTICE).trim()?`<dt>공지사항</dt><dd style="white-space:pre-line">${esc((e.notice??DEF_NOTICE).trim())}</dd>`:''}</dl>`:'';
+  const info=op?`<dl class="ninfo evinfo">${e.div?`<dt>구분</dt><dd>${esc(e.div)}</dd>`:''}<dt>일정</dt><dd>${esc(dates(e).map(fMD).join(', ')||'미정')}</dd>${e.venue?`<dt>장소</dt><dd>${esc(e.venue)}</dd>`:''}${vs.length?`<dt>구장</dt><dd>${vs.map(v=>esc(v.n)+(v.k?` (${esc(v.k)}명)`:'')).join(', ')}</dd>`:''}${gamesOf(e)?`<dt>경기 수</dt><dd>${esc(gamesOf(e))}경기</dd>`:''}${e.needed?`<dt>필요 인원</dt><dd>${esc(e.needed)}명</dd>`:''}${e.gather?`<dt>집결 시간</dt><dd>${esc(e.gather)}</dd>`:''}<dt>응답 마감</dt><dd>${esc(fDL(e.deadline))}</dd></dl>${noticeItems(e.notice??DEF_NOTICE).length?`<div class="ntcbox"><b>📢 공지사항</b>${noticeHTML(e.notice??DEF_NOTICE)}</div>`:''}`:'';
   return `<div class="box${(e.nagAt||e.urgent)&&!r&&!lock?' nagc':''}"><button class="evhead" data-act="evtog" data-id="${esc(e.id)}"><b style="font-size:18px">${e.urgent?'<span class="utag">긴급</span>':''}${esc(DN(e))}</b> ${!r&&!lock?`<span class="tag r">${e.nagAt?'응답 독촉':'응답 필요'}</span>`:''}<span class="evmore">${op?'내용 접기 ▴':'내용 보기 ▾'}</span></button>${info}
   ${op?(lock?'<div class="muted">마감됨</div>':''):`<div class="muted">${esc([dates(e).map(fMD).join(', '),e.venue,gamesOf(e)?gamesOf(e)+'경기':'',e.needed?'필요 '+e.needed+'명':''].filter(Boolean).join(' · '))}</div>
   <div class="muted">응답 마감 <b style="color:var(--ink)">${esc(fDL(e.deadline))}</b>${lock?' · 마감됨':''}</div>`}
