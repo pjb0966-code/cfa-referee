@@ -280,7 +280,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261219110003';
+window.APP_VER='20261219110536';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -313,7 +313,7 @@ const CREW={4:'4심제',3:'3심제',2:'2심제',1:'1심제'};
 const REGIONS=['천안','아산','공주','보령','서산','논산','계룡','당진','금산','부여','서천','청양','홍성','예산','태안','세종','대전'];
 const RS={yes:'수락',no:'거절',adj:'시간 조정'};
 const WD='일월화수목금토';
-const DEF_NOTICE='자격증 및 통장사본 지참\n다녀오시는 길 안전운전 하시고\n   보온에 유의 하시기 바랍니다';
+const DEF_NOTICE='집결시간 엄수 / 조기퇴근 사전 협의\n자격증 / 통장사본 지참\n안전운전 하시길 바랍니다';
 const SALT='cfa-ref-v1|';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
