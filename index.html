@@ -696,6 +696,7 @@ function render(){
 var wantFocus='';
 let gE='';try{gE=localStorage.getItem('cfa:aem')||''}catch(e){}
 let entered=(()=>{try{return (FB?localStorage:sessionStorage).getItem('cfa-in')||''}catch(e){return ''}})(),gateRole='ref',gateErr='',gateAnim=false,gateNF=false,gN=null,gP=null;
+const refSaved=(()=>{try{return JSON.parse(localStorage.getItem('cfa:ref')||'null')}catch(e){return null}})();if(refSaved){gN=refSaved.n;gP=refSaved.p}
 function setEntered(v){entered=v;const S=FB?localStorage:sessionStorage;try{v?S.setItem('cfa-in',v):S.removeItem('cfa-in')}catch(e){}}
 const waitDB=()=>new Promise(r=>{const t=setInterval(()=>{if(mode==='db'||mode==='err'){clearInterval(t);r(mode)}},100)});
 let adminsL=[],adminReqL=[],fbAdminWatch=false;
@@ -706,7 +707,7 @@ function vGate(){
   const body=gateRole==='ref'?`
     <input id="g-name" placeholder="이름" autocomplete="name" value="${esc(gN??p.name)}">
     <input id="g-phone" placeholder="연락처 (010-0000-0000)" inputmode="tel" autocomplete="tel" value="${esc(gP??p.phone)}">
-    ${FB?`<input id="g-pin" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 숫자 4자리 (처음이면 새로 정하기)" autocomplete="current-password">`:''}
+    ${FB?`<input id="g-pin" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 숫자 4자리 (처음이면 새로 정하기)" autocomplete="current-password"><label class="gsave"><input type="checkbox" id="g-rsave" ${refSaved?'checked':''}> 이름·연락처 저장 <small>(다음부터 비밀번호만 입력)</small></label>`:''}
     ${gateErr?`<div class="gerr">${esc(gateErr)}</div>`:''}
     ${p.req&&!p.rid?`<div class="gok">가입 신청이 접수되었습니다. 담당자가 승인하면 로그인할 수 있어요.</div>`:''}
     ${gateNF&&!p.req?`<div class="gjoin"><b>신규 회원이신가요?</b><span>급수를 고르고 가입 신청을 보내면 담당자가 승인합니다.</span><select id="g-grade">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===5?'selected':''}>${g}급</option>`).join('')}</select><button class="gbtn2" data-act="gjoin">가입 신청하기</button></div>`:''}
@@ -1182,7 +1183,7 @@ function act(a,id,el){
       if(!ex){const r={id:uid(),name:p.name,grade:g,phone:fmtPhone(p.phone),memo:'앱 가입 신청',off:false};roster[r.id]=r;p.rid=r.id}else p.rid=ex.id;
       delete p.req;put('profiles/'+id,p);saveRoster();toast(`${p.name} 님을 명단에 추가했습니다`);break}
     case'jno':{const p=profiles[id];if(!p)return;delete p.req;p.rej=nowL();put('profiles/'+id,p);toast('가입 신청을 거절했습니다');break}
-    case'grole':gateRole=id;gateErr='';if(id==='admin'&&gE)setTimeout(()=>$('#g-pw')?.focus(),60);break;
+    case'grole':gateRole=id;gateErr='';if(id==='admin'&&gE)setTimeout(()=>$('#g-pw')?.focus(),60);if(id==='ref'&&refSaved)setTimeout(()=>$('#g-pin')?.focus(),60);break;
     case'gadminlogin':{if(!FB)return;gE=($('#g-email')?.value||'').trim();try{if($('#g-save')?.checked&&gE)localStorage.setItem('cfa:aem',gE);else localStorage.removeItem('cfa:aem')}catch(e){}const pw=$('#g-pw')?.value||'';if(!gE||!pw){gateErr='이메일과 비밀번호를 입력해 주세요.';render();return}
       (async()=>{const before=CFA_FB.user()?.uid;const r=await CFA_FB.adminLogin(gE,pw);
         const m={badpw:'비밀번호가 맞지 않습니다.',weak:'비밀번호는 6자 이상으로 정해 주세요.',bademail:'이메일 주소를 확인해 주세요.',many:'시도가 너무 많습니다. 잠시 후 다시 해 주세요.',err:'연결에 실패했습니다. 인터넷 연결을 확인해 주세요.'}[r];
@@ -1199,6 +1200,7 @@ function act(a,id,el){
     case'nagok':try{localStorage.setItem('nag:'+id,el.dataset.v||'')}catch(e){}break;
     case'logout':if(FB){setEntered('');CFA_FB.signOut().then(()=>location.reload());return}setEntered('');gateErr='';gateRole=ui.view==='admin'?'admin':'ref';navStack.length=0;lastNav='';scrollTo(0,0);break;
     case'glogin':{gN=$('#g-name')?.value??gN;gP=$('#g-phone')?.value??gP;const name=(gN||'').trim().replace(/\s/g,''),phone=fmtPhone(gP||'');if(!name||digits(phone).length<10){gateErr='이름과 연락처를 모두 입력해 주세요.';render();return}
+      try{if($('#g-rsave')){if($('#g-rsave').checked)localStorage.setItem('cfa:ref',JSON.stringify({n:name,p:phone}));else localStorage.removeItem('cfa:ref')}}catch(e){}
       (async()=>{if(FB){const pin=($('#g-pin')?.value||'').trim();if(!/^\d{4}$/.test(pin)){gateErr='비밀번호 숫자 4자리를 입력해 주세요.';render();return}
           const before=CFA_FB.user()?.uid;const r=await CFA_FB.refLogin(await hashKey(name,phone),pin);
           if(r==='badpin'){gateErr='비밀번호가 맞지 않습니다. 처음 정한 4자리를 입력하세요.';render();return}
@@ -1281,6 +1283,6 @@ async function boot(){
 boot();
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}</script>
 </body>
 </html>
