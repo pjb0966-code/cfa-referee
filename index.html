@@ -334,7 +334,7 @@ function saveRoster(){put('roster/all',{items:roster});clearTimeout(rosterT);ros
   keymap=map;pubKeys();
 },300)}
 // 심판 화면 '회원 명단'용 공개 목록 (이름·급수, 설정하면 연락처)
-const PHONE_OK=false;const phOn=()=>PHONE_OK&&keyDoc.ph!==false;
+const PHONE_OK=true;const phOn=()=>PHONE_OK&&keyDoc.ph!==false;
 function pubKeys(ph){const show=PHONE_OK&&(ph??phOn());
   const members=sortedRoster().filter(r=>!r.off&&!r.sample).map(r=>show?{n:r.name,g:+r.grade||'',p:r.phone||''}:{n:r.name,g:+r.grade||''});
   const doc={map:keymap,members,ph:show};if(JSON.stringify(doc)!==JSON.stringify(keyDoc)){keyDoc=doc;put('keys/all',doc)}}
