@@ -267,7 +267,7 @@ button.urg{background:#c8102e;color:#fff;border-color:#c8102e;font-weight:700}.u
 #hero .in{padding:16px 14px 14px}#hero h2{font-size:24px;letter-spacing:-.5px}#hero .lead{font-size:13.5px;margin-top:6px;line-height:1.45}#hero .stat{margin-top:12px;padding-top:10px;gap:16px}#hero .stat b{font-size:20px}#hero .stat div{font-size:12px}#hero .hrow{gap:10px}#hero .hrow button{padding:9px 13px;font-size:14px}
 main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8px}footer div{padding:14px 14px;font-size:12px}}
 @media(max-width:560px){.who span,#who span{display:none}}@media(max-width:380px){.brand strong{font-size:15px}}
-</style>
+.pubbtn{background:#c8102e!important;border-color:#c8102e!important;color:#fff!important;font-weight:800}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d1b4f">
@@ -280,7 +280,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261219062857';window.cfaCheckVer=function(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_VER&&sessionStorage.getItem('cfa:rv')!==j.v){sessionStorage.setItem('cfa:rv',j.v);var go=function(){location.reload()};if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){})};
+window.APP_VER='20261219063342';window.cfaCheckVer=function(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_VER&&sessionStorage.getItem('cfa:rv')!==j.v){sessionStorage.setItem('cfa:rv',j.v);var go=function(){location.reload()};if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){})};
 addEventListener('load',function(){window.cfaCheckVer()});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')window.cfaCheckVer()});
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});})();</script>
 </head>
@@ -979,7 +979,7 @@ function vInfo(ev){
   <div class="row"><button class="pri" data-act="infosave">확인 (저장)</button>${ev.name!=='새 대회'?'<button data-act="infocancel">취소</button>':''}</div></div>`
   :`<div class="box"><div class="g2">${row('구분',esc(ev.div||'-'))}${row('대회명',esc(ev.name))}${row('장소',esc(ev.venue))}${VEN(ev).length?row('구장',esc(vSum(ev))):''}${row('일정',esc(ds.map(fMD).join(', ')))}${row('경기 수',gamesOf(ev)?gamesOf(ev)+'경기':'')}${row('필요 인원',ev.needed?esc(ev.needed)+'명':'')}${row('응답 마감',esc(fDL(ev.deadline)))}${row('집결 시간',esc(ev.gather))}</div>
   <div style="margin-top:12px"><span class="muted">공지사항</span><p style="margin:2px 0 0;white-space:pre-line">${esc(ev.notice??DEF_NOTICE)}</p></div>
-  <div class="row" style="margin-top:12px"><button class="nv" data-act="infoedit">수정</button><button data-act="newev">+ 다른 대회 추가</button></div></div>`;
+  <div class="row" style="margin-top:12px"><button class="nv" data-act="infoedit">수정</button>${(ev.status||'draft')==='draft'?((ev.dates||[]).length&&ev.deadline?'<button class="pri pubbtn" data-act="openev">📢 심판에게 공개하기</button>':'<span class="warn" style="font-size:13px;align-self:center">공개하려면 일정과 응답 마감을 넣어 주세요</span>'):'<span class="tag g" style="align-self:center">공개됨</span>'}<button data-act="newev">+ 다른 대회 추가</button></div></div>`;
   return `${form}
   <h3>최종 배정 방식</h3>
   <div class="seg" role="radiogroup"><label><input type="radio" name="evmode" data-mode="1" value="total" ${MODE(ev)==='total'?'checked':''}><span>총인원만</span></label><label><input type="radio" name="evmode" data-mode="1" value="pos" ${MODE(ev)==='pos'?'checked':''}><span>포지션 입력 (경기별 주심 · 부심 · 대기심)</span></label></div>
@@ -1379,7 +1379,7 @@ function act(a,id,el){
     case'infosave':{const name=$('#i-name').value.trim();if(!name){toast('대회명을 입력하세요');$('#i-name').focus();return}
       const rawdl=$('#i-dl-d').value.trim();if(rawdl&&!parseMD(rawdl,dates(ev)[0]||'')){toast('응답 마감 날짜를 달력에서 골라 주세요');$('#i-dl-d').focus();return}
       const venues=readVenues().filter(v=>v.n);let nd=$('#i-needed').value;if(nd===''&&venues.some(v=>v.k))nd=String(venues.reduce((a,v)=>a+(+v.k||0),0));const gm=$('#i-games').value;Object.assign(ev,{div:document.querySelector('input[name=i-div]:checked')?.value||'',venues,name,games:gm===''?'':+gm,venue:$('#i-venue').value.trim(),needed:nd===''?'':+nd,deadline:dlVal(),gather:normT($('#i-gather').value)||$('#i-gather').value.trim(),notice:$('#i-notice').value,urgent:!!$('#i-urgent')?.checked});
-      saveEv(ev);infoEd[ev.id]=false;delete infoDraft[ev.id];toast(ev.deadline?'대회 정보를 저장했습니다':'저장했습니다. 공개하려면 응답 마감도 넣어 주세요');if(!ev.deadline)infoEd[ev.id]=true;break}
+      saveEv(ev);infoEd[ev.id]=false;delete infoDraft[ev.id];toast(ev.deadline&&(ev.dates||[]).length?((ev.status||'draft')==='draft'?'확인됐어요. 옆의 ‘심판에게 공개하기’를 누르면 공개됩니다':'대회 정보를 저장했습니다'):'저장했습니다. 공개하려면 일정과 응답 마감도 넣어 주세요');if(!ev.deadline)infoEd[ev.id]=true;break}
     case'simresp':{const pool=sortedRoster().filter(r=>!r.off&&!uidOf(r.id)).sort(()=>Math.random()-.5);
       const n=Math.min(pool.length,Math.max(12,(+ev.needed||slots(ev)||8)*2));let y=0,a2=0,no=0;
       const ds=dates(ev),ms=(ev.matches||[]).map(m=>m.id);
