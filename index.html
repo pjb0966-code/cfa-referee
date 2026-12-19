@@ -252,6 +252,9 @@ button.urg{background:#c8102e;color:#fff;border-color:#c8102e;font-weight:700}.u
 .divsel{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.divsel .lbl{font-size:14px;color:#5b6890;font-weight:600}
 .gsave{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;color:#5b6890;margin:2px 0 4px;cursor:pointer}.gsave input{width:18px;height:18px;margin:0}.gsave small{color:#98a1bd}
 .clg{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:14px;color:#5b6890;margin:12px 4px 0}
+.gins{display:block;width:100%;margin:16px 0 0;padding:15px;border-radius:14px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-size:17px;font-weight:800;cursor:pointer}.ginsn{text-align:center;font-size:14px;color:#5b6890;margin:8px 0 0}
+.iosg{position:fixed;inset:0;background:rgba(10,18,45,.55);z-index:99;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px 70px}.iosc{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;font-size:16px;line-height:1.6}.iost{display:block;font-size:19px;margin-bottom:8px}.iosc ol{padding-left:22px;margin:10px 0}.iosi{display:inline-block;border:1.5px solid var(--navy);border-radius:6px;padding:0 6px;font-size:13px}.iosw{background:#fff4e0;border-radius:10px;padding:8px 10px;font-size:14px}
+.iosar{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:40px;color:#fff;animation:iosb 1s infinite}@keyframes iosb{50%{transform:translate(-50%,8px)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -262,6 +265,10 @@ button.urg{background:#c8102e;color:#fff;border-color:#c8102e;font-weight:700}.u
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
+<script>(function(){var ua=navigator.userAgent,u=location.href;
+if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
+if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});})();</script>
 </head>
 <body lang="ko">
 <header class="top"><div class="bar">
@@ -701,6 +708,20 @@ function setEntered(v){entered=v;const S=FB?localStorage:sessionStorage;try{v?S.
 const waitDB=()=>new Promise(r=>{const t=setInterval(()=>{if(mode==='db'||mode==='err'){clearInterval(t);r(mode)}},100)});
 let adminsL=[],adminReqL=[],fbAdminWatch=false;
 function fbWatchAdmins(){if(!FB||!admin||fbAdminWatch)return;fbAdminWatch=true;CFA_FB.listenAdmins(l=>{adminsL=l;soft()});CFA_FB.listenAdminReqs(l=>{adminReqL=l;soft()})}
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),ANDROID=/Android/i.test(UA);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function vInstall(){if(!FB||isStandalone())return '';
+  if(window.__bip)return `<button class="gins" data-act="install">📲 휴대폰에 앱 설치하기</button><p class="ginsn">누르면 바탕화면에 ‘심판배정’ 아이콘이 생겨요</p>`;
+  if(IOS)return `<button class="gins" data-act="iosguide">📲 아이폰에 앱 설치하는 법</button>`;
+  if(ANDROID)return `<p class="ginsn">📲 설치: 크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)</p>`;
+  return ''}
+function vIosGuide(){const safari=/Safari/.test(UA)&&!/CriOS|FxiOS|EdgiOS|NAVER|KAKAO|BAND/i.test(UA);
+  return `<div class="iosg"><div class="iosc"><b class="iost">아이폰에 앱 설치하기</b>
+  ${safari?'':'<p class="iosw">지금은 사파리가 아니에요. 주소를 복사해서 <b>사파리</b>로 열어 주세요.</p><button class="sm" data-act="copyurl">앱 주소 복사</button>'}
+  <ol><li>화면 아래 가운데 <b>공유 버튼</b> <span class="iosi">⬆</span> 누르기</li><li>목록을 올려서 <b>홈 화면에 추가</b> 누르기</li><li>오른쪽 위 <b>추가</b> 누르기</li></ol>
+  <p class="muted">바탕화면의 ‘심판배정’ 아이콘으로 열면 앱처럼 쓸 수 있어요.</p><button class="gbtn" data-act="iosguide">확인</button></div>${safari?'<div class="iosar">⬇</div>':''}</div>`}
+addEventListener('bipready',()=>{if(mode==='auth'||!entered)render()});
+addEventListener('appinstalled',()=>{window.__bip=null;toast('설치했습니다. 바탕화면의 ‘심판배정’ 아이콘으로 열어 주세요');render()});
 function vGate(){
   const p=profiles[me]||{};
   const seg=`<div class="gseg"><button data-act="grole" data-id="ref" class="${gateRole==='ref'?'on':''}">심판 로그인</button><button data-act="grole" data-id="admin" class="${gateRole==='admin'?'on':''}">담당자 로그인</button></div>`;
@@ -721,8 +742,8 @@ function vGate(){
   return `<div class="gate${an}"><div class="gin">
     <img class="gbadge" alt="REFEREE 엠블럼" src="${$('.logo img')?.src||''}">
     <h1>충남심판협의회 배정</h1><div class="gsub">대회 공지 · 수락 · 최종배정을 한 곳에서</div>
-    <div class="gcard">${seg}${body}</div>
-    <div class="gfoot">CHUNGNAM REFEREE ASSOCIATION</div></div></div>`;
+    <div class="gcard">${seg}${body}</div>${vInstall()}
+    <div class="gfoot">CHUNGNAM REFEREE ASSOCIATION</div></div></div>${FB&&ui.iosG?vIosGuide():''}`;
 }
 
 function cellKey(el){return el.dataset.m?`[data-m="${el.dataset.m}"][data-k="${el.dataset.k}"]`:el.dataset.as?`[data-as="${el.dataset.as}"][data-r="${el.dataset.r}"]`:''}
@@ -1183,6 +1204,9 @@ function act(a,id,el){
       if(!ex){const r={id:uid(),name:p.name,grade:g,phone:fmtPhone(p.phone),memo:'앱 가입 신청',off:false};roster[r.id]=r;p.rid=r.id}else p.rid=ex.id;
       delete p.req;put('profiles/'+id,p);saveRoster();toast(`${p.name} 님을 명단에 추가했습니다`);break}
     case'jno':{const p=profiles[id];if(!p)return;delete p.req;p.rej=nowL();put('profiles/'+id,p);toast('가입 신청을 거절했습니다');break}
+    case'install':{const p=window.__bip;if(!p)return;p.prompt();p.userChoice.finally(()=>{window.__bip=null;render()});return}
+    case'iosguide':ui.iosG=!ui.iosG;break;
+    case'copyurl':copyText(location.origin+location.pathname,'주소를 복사했습니다. 사파리 주소창에 붙여넣어 주세요');return;
     case'grole':gateRole=id;gateErr='';if(id==='admin'&&gE)setTimeout(()=>$('#g-pw')?.focus(),60);if(id==='ref'&&refSaved)setTimeout(()=>$('#g-pin')?.focus(),60);break;
     case'gadminlogin':{if(!FB)return;gE=($('#g-email')?.value||'').trim();try{if($('#g-save')?.checked&&gE)localStorage.setItem('cfa:aem',gE);else localStorage.removeItem('cfa:aem')}catch(e){}const pw=$('#g-pw')?.value||'';if(!gE||!pw){gateErr='이메일과 비밀번호를 입력해 주세요.';render();return}
       (async()=>{const before=CFA_FB.user()?.uid;const r=await CFA_FB.adminLogin(gE,pw);
@@ -1222,7 +1246,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-act=goback]')){if(hasHist)history.back();else goBack();return}
   const t=e.target.closest('[data-tab]');if(t){const k=t.dataset.tab;if(k==='all'){if(ui.ev)ui.lastEv=ui.ev;ui.ev=null;ui.tab='events'}else if(k==='events'){if(!ui.ev&&ui.lastEv&&events[ui.lastEv])ui.ev=ui.lastEv;ui.tab='events'}else ui.tab=k;ui.del=null;ui.q='';draft=null;render();scrollTo(0,0);return}
-  const b=e.target.closest('[data-act]');if(!b||b.disabled||(mode!=='db'&&b.dataset.act!=='swap'&&!(mode==='auth'&&['grole','glogin','gadminlogin','gpwreset','logout'].includes(b.dataset.act))))return;if(b.tagName==='A')e.preventDefault();
+  const b=e.target.closest('[data-act]');if(!b||b.disabled||(mode!=='db'&&b.dataset.act!=='swap'&&!(mode==='auth'&&['grole','glogin','gadminlogin','gpwreset','logout','install','iosguide','copyurl'].includes(b.dataset.act))))return;if(b.tagName==='A')e.preventDefault();
   act(b.dataset.act,b.dataset.id,b);
 });
 document.addEventListener('change',async e=>{
