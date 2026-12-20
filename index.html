@@ -293,7 +293,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261220143845';
+window.APP_VER='20261220144121';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -1330,7 +1330,7 @@ function vAsk(e){
   <label style="margin-top:6px">메모 (예: 오후만 가능, 11시 이후 도착)<input id="note-${esc(e.id)}" value="${esc(r?.note||'')}"></label>
 </div>`:''}
   <button class="pri ansok" data-act="ansok" data-id="${esc(e.id)}" ${sel?'':'disabled'}>확인</button>${r?`<button class="anscancel" data-act="anscancel" data-id="${esc(e.id)}">${ui.cancelAsk===e.id?'한 번 더 누르면 응답이 취소돼요':'↩ 응답 취소 (미응답으로 되돌리기)'}</button>`:''}`}`;
-  return `<div class="box${(e.nagAt||e.urgent)&&!r&&!lock?' nagc':''}"><button class="evhead" data-act="evtog" data-id="${esc(e.id)}"><b style="font-size:18px">${e.urgent?'<span class="utag">긴급</span>':''}${esc(DN(e))}</b> ${!r?`<span class="tag anst none">미응답</span>${e.nagAt&&!lock?'<span class="tag r">응답 독촉</span>':''}`:''}${r?`<span class="tag anst ${r.s}">${RS[r.s]}</span>`:''}<span class="evmore">${op?'내용 접기 ▴':'내용 보기 ▾'}</span></button>${info}
+  return `<div class="box${(e.nagAt||e.urgent)&&!r&&!lock?' nagc':''}"><button class="evhead" data-act="evtog" data-id="${esc(e.id)}"><b style="font-size:18px">${e.urgent?'<span class="utag">긴급</span>':''}${esc(DN(e))}</b> ${sel?`<span class="tag anst ${sel}">${RS[sel]}${sel!==(r?.s||'')?' · 확인 전':''}</span>`:`<span class="tag anst none">미응답${r?' · 확인 전':''}</span>`}${!r&&e.nagAt&&!lock?'<span class="tag r">응답 독촉</span>':''}<span class="evmore">${op?'내용 접기 ▴':'내용 보기 ▾'}</span></button>${info}
   ${op?(lock?'<div class="muted">마감됨</div>':''):`<div class="muted">${esc([dates(e).map(fMD).join(', '),e.venue,gamesOf(e)?gamesOf(e)+'경기':'',e.needed?'필요 '+e.needed+'명':''].filter(Boolean).join(' · '))}</div>
   <div class="muted">응답 마감 <b style="color:var(--ink)">${esc(fDL(e.deadline))}</b>${lock?' · 마감됨':''}</div>`}
   ${op?askBody():r&&!lock?'':`<div class="askhint">${lock?'마감됨':'👉 <b>내용 보기</b>를 눌러 내용을 확인하고 수락 · 시간 조정 · 거절을 선택해 주세요'}</div>`}
