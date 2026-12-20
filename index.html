@@ -283,7 +283,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261220140020';
+window.APP_VER='20261220140716';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -414,6 +414,9 @@ const amSus=()=>{const rid=myRid();return !!(rid&&((pub&&(pub.sus||[]).includes(
 const gr=rid=>+R(rid)?.grade||5;
 const valid=uid=>{const p=profiles[uid],r=p&&R(p.rid);return !!r&&r.name===p.name&&digits(r.phone)===digits(p.phone)};
 function uidOf(rid){for(const u in profiles)if(profiles[u].rid===rid&&valid(u))return u;return null}
+// 실제 로그인으로 연결된 회원만(연습용 가상 응답으로 만든 sim_ 기록 제외)
+function realUid(rid){for(const u in profiles){const p=profiles[u];if(p.rid===rid&&!p.sample&&!/^sim_/.test(u)&&valid(u))return u}return null}
+const simOnly=rid=>!realUid(rid)&&!!uidOf(rid);
 function autoLink(){
   for(const [u,p] of Object.entries(profiles)){
     if(valid(u))continue;
@@ -1148,9 +1151,9 @@ function vAdmins(){const me2=CFA_FB.user()?.uid;
 function vRefs(){
   const t=tally(null,ui.year),q=ui.q.trim();
   const list=sortedRoster().filter(r=>!q||r.name.includes(q)||(r.memo||'').includes(q)||digits(r.phone).includes(digits(q)||'#'));
-  const linked=Object.keys(roster).filter(id=>uidOf(id)).length;
+  const linked=Object.keys(roster).filter(id=>realUid(id)).length,simL=Object.keys(roster).filter(id=>simOnly(id)).length;
   const gc=[1,2,3,4,5].map(g=>sx(Object.values(roster).filter(r=>+r.grade===g).length,g+'급')).join('');
-  hero('심판 명단','이 명단에 있는 심판만 응답하고 배정받을 수 있습니다.','<button class="ghost" data-act="xlsroster">명단 엑셀 내려받기</button>',sx(Object.keys(roster).length,'전체')+gc+sx(linked,'앱 연결'));
+  hero('심판 명단','이 명단에 있는 심판만 응답하고 배정받을 수 있습니다.','<button class="ghost" data-act="xlsroster">명단 엑셀 내려받기</button>',sx(Object.keys(roster).length,'전체')+gc+sx(linked,'앱 연결')+(simL?sx(simL,'연습 가상'):''));
   const jr=joinReqs();
   let h=`${FB?vAdmins():''}${jr.length?`<div class="box jreq"><h3 style="margin-top:0">가입 신청 <span class="tag r">${jr.length}</span></h3><p class="muted" style="margin-top:0">명단에 없는 사람이 앱에서 가입을 신청했습니다. 협의회 회원이 맞으면 급수를 확인하고 승인하세요. 승인하면 명단에 추가되고 바로 로그인할 수 있습니다.</p>
   ${jr.map(([u,p])=>`<div class="jrow"><div><b>${esc(p.name)}</b> <span class="muted">${esc(p.phone)} · 신청 ${esc(fDL(p.req.at))}</span></div><select id="jg-${esc(u)}" aria-label="급수">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===+p.req.grade?'selected':''}>${g}급</option>`).join('')}</select><button class="pri sm" data-act="jok" data-id="${esc(u)}">승인</button><button class="sm dan" data-act="jno" data-id="${esc(u)}">거절</button></div>`).join('')}</div>`:''}
@@ -1178,7 +1181,7 @@ function vRefs(){
     <label>연락처<input id="e-phone" inputmode="tel" value="${esc(r.phone)}"></label>
     <label>비고<input id="e-memo" value="${esc(r.memo)}"></label><label>상태<select id="e-off"><option value="">활동</option><option value="1" ${r.off&&!r.sus?'selected':''}>휴식 (배정 제외)</option><option value="sus" ${r.sus?'selected':''}>정지 (알림만 보기 · 응답·배정 불가)</option></select></label></div>
     <div class="row" style="margin-top:8px"><button class="pri" data-act="saveref" data-id="${esc(r.id)}">저장</button><button data-act="canceledit">취소</button><button class="dan" data-act="${ui.del===r.id?'delref2':'delref'}" data-id="${esc(r.id)}">${ui.del===r.id?'정말 뺄까요?':'명단에서 빼기'}</button></div>${FB?admGrantRow(r):''}</td></tr>`
-  :`<tr><td><b>${esc(r.name)}${r.sus?'(정지)':''}</b>${r.sus?' <span class="tag r">정지</span>':r.off?' <span class="tag r">휴식</span>':''}${FB&&isAdmRid(r.id)?' <span class="tag b">담당자</span>':''}${r.memo?`<div class="muted">${esc(r.memo)}</div>`:''}</td><td>${esc(r.grade)}급</td><td>${esc(r.phone)}</td><td>${uidOf(r.id)?'<span class="tag g">연결</span>':'<span class="muted">미연결</span>'}</td><td class="n"><span class="scnt${(t[r.id]?.n||0)?'':' z'}">${t[r.id]?.n||0}회</span></td><td><button class="sm" data-act="edit" data-id="${esc(r.id)}">수정</button></td></tr>`).join('')}
+  :`<tr><td><b>${esc(r.name)}${r.sus?'(정지)':''}</b>${r.sus?' <span class="tag r">정지</span>':r.off?' <span class="tag r">휴식</span>':''}${FB&&isAdmRid(r.id)?' <span class="tag b">담당자</span>':''}${r.memo?`<div class="muted">${esc(r.memo)}</div>`:''}</td><td>${esc(r.grade)}급</td><td>${esc(r.phone)}</td><td>${realUid(r.id)?'<span class="tag g">연결</span>':simOnly(r.id)?'<span class="tag" title="연습용 가상 응답으로 만든 기록">연습 가상</span>':'<span class="muted">미연결</span>'}</td><td class="n"><span class="scnt${(t[r.id]?.n||0)?'':' z'}">${t[r.id]?.n||0}회</span></td><td><button class="sm" data-act="edit" data-id="${esc(r.id)}">수정</button></td></tr>`).join('')}
   </tbody></table>${list.length?'':'<p class="muted">명단이 비어 있습니다.</p>'}`;
   return h;
 }
