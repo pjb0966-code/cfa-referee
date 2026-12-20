@@ -283,7 +283,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261220134155';
+window.APP_VER='20261220134326';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -1477,8 +1477,8 @@ function act(a,id,el){
       ui.ev=null;toast('샘플을 지웠습니다');break}
     case'ans':{const e=events[id];if(closed(e)){toast('응답이 마감됐습니다');break}const rr=resps[me]=resps[me]||{uid:me,ev:{}};rr.ev=rr.ev||{};rr.ev[id]={s:el.dataset.s,m:[],note:'',at:nowL()};put('resp/'+me,rr);ui.adj='x'+id;toast(el.dataset.s==='yes'?'수락했습니다':'거절했습니다');break}
     case'adjopen':ui.pick={...(ui.pick||{}),[id]:'adj'};break;
-    case'anspick':ui.pick={...(ui.pick||{}),[id]:el.dataset.s};break;
-    case'ansok':{const e=events[id];if(!e)return;if(closed(e)){toast('응답이 마감됐습니다');break}const r0=respOf(id,me),sv=(ui.pick||{})[id]??r0?.s;if(!sv){toast('수락 · 시간 조정 · 거절 중 하나를 골라 주세요');return}
+    case'anspick':{const cur=(ui.pick||{})[id]??respOf(id,me)?.s??'';ui.pick={...(ui.pick||{}),[id]:cur===el.dataset.s?'':el.dataset.s};break}
+    case'ansok':{const e=events[id];if(!e)return;if(closed(e)){toast('응답이 마감됐습니다');break}const r0=respOf(id,me),sv=(ui.pick||{})[id]??r0?.s??'';if(!sv){toast('수락 · 시간 조정 · 거절 중 하나를 골라 주세요');return}
       const rr=resps[me]=resps[me]||{uid:me,ev:{}};rr.ev=rr.ev||{};
       if(sv==='adj'){const m=[...document.querySelectorAll(`[data-${MODE(e)==='total'?'pickday':'pick'}="${CSS.escape(id)}"]:checked`)].map(x=>x.value);const note=$('#note-'+CSS.escape(id))?.value.trim()||'';
         if(!m.length&&!note){toast('가능한 날짜나 경기를 고르거나 메모를 남겨 주세요');return}rr.ev[id]={s:'adj',m,note,at:nowL()}}
