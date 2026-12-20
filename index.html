@@ -280,7 +280,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261220133756';
+window.APP_VER='20261220133937';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -835,9 +835,21 @@ function render(){
 }
 var wantFocus='';
 let gE='';try{gE=localStorage.getItem('cfa:aem')||''}catch(e){}
-let entered=(()=>{try{return (FB?localStorage:sessionStorage).getItem('cfa-in')||''}catch(e){return ''}})(),gateRole='ref',gateErr='',gateAnim=false,gateNF=false,gN=null,gP=null;
+let entered=(()=>{try{return (FB?localStorage:sessionStorage).getItem('cfa-in')||''}catch(e){return ''}})(),gateRole='ref',gateErr=(()=>{try{const v=sessionStorage.getItem('cfa:idleout');sessionStorage.removeItem('cfa:idleout');return v?'5분 동안 사용하지 않아 자동으로 로그아웃됐어요. 다시 로그인해 주세요.':''}catch(e){return ''}})(),gateAnim=false,gateNF=false,gN=null,gP=null;
 const refSaved=(()=>{try{return JSON.parse(localStorage.getItem('cfa:ref')||'null')}catch(e){return null}})();if(refSaved){gN=refSaved.n;gP=refSaved.p}
-function setEntered(v){entered=v;const S=FB?localStorage:sessionStorage;try{v?S.setItem('cfa-in',v):S.removeItem('cfa-in')}catch(e){}}
+// 5분 동안 아무 조작이 없으면 자동 로그아웃
+const IDLE_MS=5*60*1000;let actW=0;
+function markAct(force){const n=Date.now();if(!force&&n-actW<10000)return;actW=n;try{localStorage.setItem('cfa:act',String(n))}catch(e){}}
+function lastAct(){try{return +(localStorage.getItem('cfa:act')||0)}catch(e){return 0}}
+function idleCheck(){if(!entered)return;const t=lastAct();if(!t){markAct(true);return}if(Date.now()-t<=IDLE_MS)return;
+  try{sessionStorage.setItem('cfa:idleout','1');localStorage.removeItem('cfa:act')}catch(e){}
+  if(FB){setEntered('');CFA_FB.signOut().then(()=>location.reload(),()=>location.reload());return}
+  setEntered('');gateErr='5분 동안 사용하지 않아 자동으로 로그아웃됐어요. 다시 로그인해 주세요.';navStack.length=0;lastNav='';render()}
+['click','keydown','touchstart','input','wheel'].forEach(t=>addEventListener(t,()=>{if(entered)markAct()},{passive:true,capture:true}));
+addEventListener('scroll',()=>{if(entered)markAct()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')idleCheck()});
+setInterval(idleCheck,15000);setTimeout(idleCheck,0);
+function setEntered(v){entered=v;if(v)markAct(true);const S=FB?localStorage:sessionStorage;try{v?S.setItem('cfa-in',v):S.removeItem('cfa-in')}catch(e){}}
 const waitDB=()=>new Promise(r=>{const t=setInterval(()=>{if(mode==='db'||mode==='err'){clearInterval(t);r(mode)}},100)});
 let adminsL=[],adminReqL=[],fbAdminWatch=false;
 function fbWatchAdmins(){if(!FB||!admin||fbAdminWatch)return;fbAdminWatch=true;CFA_FB.listenAdmins(l=>{adminsL=l;soft()});CFA_FB.listenAdminReqs(l=>{adminReqL=l;soft()})}
