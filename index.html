@@ -283,7 +283,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261220140716';
+window.APP_VER='20261220141553';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -1043,7 +1043,7 @@ function vResp(ev){
   const tbl=(list,extra)=>list.length?`<table class="stack"><thead><tr><th>이름</th><th>급수</th><th>연락처</th><th>${extra?'가능한 경기 / 메모':'메모'}</th></tr></thead><tbody>${list.map(id=>{const r=respR(ev,id),p=R(id);
     return `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.grade)}급</td><td>${esc(p.phone)}</td><td>${extra?(r.m||[]).map(x=>mm[x]?`<span class="tag">${fMD(mm[x].date)} ${esc(mLabel(mm[x]))}</span>`:/^\d{4}-\d\d-\d\d$/.test(x)?`<span class="tag">${fMD(x)}</span>`:'').join(''):''}${r?.note?`<div class="muted">${esc(r.note)}</div>`:''}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">없음</p>';
   const stray=Object.entries(profiles).filter(([u])=>!valid(u)&&respOf(ev.id,u));
-  const sim=ev.status!=='final'?`<div class="banner n"><span><b>리허설용</b> 명단 회원 일부가 수락 · 시간 조정 · 거절한 것처럼 가상 응답을 넣습니다. 실제 회원에게는 아무것도 가지 않고, ‘샘플 모두 지우기’로 한 번에 지울 수 있습니다.</span><button class="sm nv" data-act="simresp">연습용 가상 응답 넣기</button></div>`:'';
+  const sim='';// 리허설용 가상 응답 넣기는 실제 사용 중이라 제거함
   return `${sim}<p class="muted">배정 담당자만 볼 수 있는 화면입니다. 심판들은 서로의 응답을 볼 수 없습니다.</p>
   <h3>수락 <span class="tag g">${grp.yes.length}</span></h3>${tbl(grp.yes)}
   <h3>시간 조정 <span class="tag" style="background:var(--blue);color:#fff;border-color:var(--blue)">${grp.adj.length}</span></h3>${tbl(grp.adj,true)}
@@ -1442,7 +1442,7 @@ function act(a,id,el){
       const rawdl=$('#i-dl-d').value.trim();if(rawdl&&!parseMD(rawdl,dates(ev)[0]||'')){toast('응답 마감 날짜를 달력에서 골라 주세요');$('#i-dl-d').focus();return}
       const venues=readVenues().filter(v=>v.n);let nd=$('#i-needed').value;if(nd===''&&venues.some(v=>v.k))nd=String(venues.reduce((a,v)=>a+(+v.k||0),0));const gm=$('#i-games').value;Object.assign(ev,{div:DVQ('i-div'),venues,name,games:gm===''?'':+gm,venue:$('#i-venue').value.trim(),needed:nd===''?'':+nd,deadline:dlVal(),gather:normT($('#i-gather').value)||$('#i-gather').value.trim(),notice:$('#i-notice').value,urgent:!!$('#i-urgent')?.checked});
       saveEv(ev);infoEd[ev.id]=false;delete infoDraft[ev.id];toast(ev.deadline&&(ev.dates||[]).length?((ev.status||'draft')==='draft'?'확인됐어요. 옆의 ‘심판에게 공개하기’를 누르면 공개됩니다':'대회 정보를 저장했습니다'):'저장했습니다. 공개하려면 일정과 응답 마감도 넣어 주세요');if(!ev.deadline)infoEd[ev.id]=true;break}
-    case'simresp':{const pool=sortedRoster().filter(r=>!r.off&&!uidOf(r.id)).sort(()=>Math.random()-.5);
+    case'simresp':{return;const pool=sortedRoster().filter(r=>!r.off&&!uidOf(r.id)).sort(()=>Math.random()-.5);
       const n=Math.min(pool.length,Math.max(12,(+ev.needed||slots(ev)||8)*2));let y=0,a2=0,no=0;
       const ds=dates(ev),ms=(ev.matches||[]).map(m=>m.id);
       for(const r of pool.slice(0,n)){const u='sim_'+r.id;const p={id:u,name:r.name,phone:r.phone,rid:r.id,sample:true};profiles[u]=p;put('profiles/'+u,p);
