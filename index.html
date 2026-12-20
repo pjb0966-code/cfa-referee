@@ -293,7 +293,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261220142352';
+window.APP_VER='20261220142753';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -954,12 +954,9 @@ function vEvents(){
   ${!Object.keys(roster).length?'<div class="banner n"><span>먼저 ‘심판 명단’에서 엑셀로 명단을 올려 주세요. 명단에 있는 심판만 응답하고 배정받을 수 있습니다.</span><button class="sm nv" data-tab="refs">명단 올리기</button></div>':''}
   ${up.length?`<div class="list">${up.map(card).join('')}</div>`:`<div class="pan">${B==='club'?'동호인':'초·중·고'} 예정 대회가 없습니다. ‘새 대회’를 눌러 일정을 올리세요.</div>`}
   ${past.length?`<button class="archbtn" data-act="pasttog" data-id="ev">📁 지난 대회 보관함 <b>${past.length}</b> <span>${ui.showPast?.ev?'닫기 ▴':'열기 ▾'}</span></button>${ui.showPast?.ev?`<div class="list arch">${past.map(card).join('')}</div>`:''}`:''}
-  ${Object.keys(events).length||Object.keys(resps).length?`<div class="danger"><div><b>연습 데이터 모두 지우기</b><div class="muted">시즌 시작 전 한 번만 쓰세요. 모든 대회와 응답, 가상 회원이 지워집니다. 심판 명단과 회원 앱 연결은 그대로 남습니다.</div></div><button class="sm dan" data-act="${ui.del==='reset'?'reset2':'reset'}">${ui.del==='reset'?'정말 모두 지울까요? 한 번 더 누르세요':'연습 데이터 모두 지우기'}</button></div>`:''}`;
+  `;
 }
-function sampleBanner(){
-  const n=Object.values(events).filter(e=>e.sample).length+Object.values(roster).filter(p=>p.sample).length+Object.values(profiles).filter(p=>p.sample).length;
-  return n?`<div class="banner"><span>연습용 샘플 대회나 가상 응답이 들어 있습니다. 연습이 끝나면 지워 주세요.</span><button class="sm nv" data-act="${ui.del==='sample'?'delsample2':'delsample'}">${ui.del==='sample'?'정말 지울까요?':'샘플 모두 지우기'}</button></div>`:'';
-}
+function sampleBanner(){return ''}
 
 /* 담당자: 대회 상세 */
 function vEvent(ev){
@@ -1481,14 +1478,14 @@ function act(a,id,el){
     case'saveref':{const r=roster[id];r.name=$('#e-name').value.trim().replace(/\s/g,'')||r.name;r.grade=+$('#e-grade').value;r.phone=fmtPhone($('#e-phone').value);r.memo=$('#e-memo').value.trim();{const ov=$('#e-off').value;r.sus=ov==='sus';r.off=ov==='1'||ov==='sus'};delete r.sample;saveRoster();autoLink();ui.edit=null;break}
     case'delref':ui.del=id;break;
     case'delref2':delete roster[id];saveRoster();ui.edit=null;toast('명단에서 뺐습니다');break;
-    case'delsample':ui.del='sample';break;
-    case'reset':ui.del='reset';break;
-    case'reset2':{let n=0;for(const e of Object.values(events)){delete events[e.id];put('events/'+e.id,null);n++}
+    case'delsample':return;ui.del='sample';break;
+    case'reset':return;ui.del='reset';break;
+    case'reset2':return;{let n=0;for(const e of Object.values(events)){delete events[e.id];put('events/'+e.id,null);n++}
       for(const u of Object.keys(resps)){delete resps[u];put('resp/'+u,null)}
       for(const [u,p] of Object.entries(profiles))if(p.sample){delete profiles[u];put('profiles/'+u,null)}
       for(const r of Object.values(roster))if(r.sample)delete roster[r.id];saveRoster();
       ui.del=null;ui.ev=null;toast(`대회 ${n}개와 응답을 모두 지웠습니다`);break}
-    case'delsample2':{for(const e of Object.values(events))if(e.sample){delete events[e.id];put('events/'+e.id,null)}
+    case'delsample2':return;{for(const e of Object.values(events))if(e.sample){delete events[e.id];put('events/'+e.id,null)}
       for(const r of Object.values(roster))if(r.sample)delete roster[r.id];saveRoster();
       for(const [u,p] of Object.entries(profiles))if(p.sample){delete profiles[u];put('profiles/'+u,null);if(resps[u]){delete resps[u];put('resp/'+u,null)}}
       ui.ev=null;toast('샘플을 지웠습니다');break}
