@@ -280,7 +280,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 .rtbl tr:not(:has(td[colspan])) td:nth-child(5){grid-area:c;justify-self:end}
 .rtbl tr:not(:has(td[colspan])) td:nth-child(6){grid-area:e;justify-self:end}.rtbl td:nth-child(6) button{min-height:32px;padding:4px 12px;font-size:13px}
 .rtbl .scnt{font-size:12px;padding:1px 8px}}
-.updbtn{font:inherit;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid #c9d3ea;background:#fff;color:#1c3a8a;cursor:pointer;margin-left:6px}.updnote{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#0f7b3f;color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;transition:opacity .8s;max-width:92vw;text-align:center}</style>
+.vlock{background:#eef3ff;color:#1c3a8a;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}.vcats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.vcats button{border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:7px 12px;font-size:14px}.vcats button.on{background:#0f1c4d;color:#fff;border-color:#0f1c4d}.vform textarea,.vre textarea{width:100%;box-sizing:border-box;font-size:16px;border:1px solid #d0d5dd;border-radius:10px;padding:10px;resize:vertical}.vsend{width:100%;margin-top:8px;min-height:44px}.vh{margin:18px 0 8px;font-size:17px}.vh small{color:#64748b}.vpost{margin-bottom:10px}.vpost.vnew{border-color:#f2b705}.vtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}.tag.vc{background:#eef1f8;color:#0f1c4d}.vst{margin-left:auto;font-size:13px;color:#64748b}.vst.re{color:#15803d;font-weight:700}.vst.new{color:#b3261e;font-weight:700}.vtext{white-space:pre-wrap;word-break:break-word;margin:8px 0;font-size:15px;line-height:1.55}.vre{background:#f4f6fb;border-radius:10px;padding:10px;margin-top:6px;font-size:14px}.vre.adm button{margin-top:6px}.vdel{margin-top:8px;background:#fff!important;color:#b3261e!important;border:1px solid #f2b8bf!important}.vban b{color:#0f7b3f!important}.vcm{display:flex;flex-direction:column;gap:6px;margin:6px 0}.vc1{border-radius:10px;padding:8px 10px;font-size:14px}.vc1.adm{background:#e8f5ec}.vc1.mine{background:#f4f6fb}.vc1 .vtext{margin:4px 0 0}.vreply{display:flex;gap:6px;align-items:flex-end;margin-top:6px}.vreply textarea{flex:1;width:auto;font-size:15px;border:1px solid #d0d5dd;border-radius:10px;padding:8px;resize:vertical}.vreply button{white-space:nowrap}.vban{background:#e8f5ec;border-color:#9bd3ae}.updbtn{font:inherit;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid #c9d3ea;background:#fff;color:#1c3a8a;cursor:pointer;margin-left:6px}.updnote{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#0f7b3f;color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;transition:opacity .8s;max-width:92vw;text-align:center}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d1b4f">
@@ -293,7 +293,7 @@ main{padding:14px 12px 60px}.box{padding:14px}h3{font-size:16px;margin:14px 0 8p
 <script>(function(){var ua=navigator.userAgent,u=location.href;
 if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
 if(/Android/i.test(ua)&&/(NAVER\(|BAND\/|Line\/|Instagram|FBAN|FBAV|DaumApps|; wv\))/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
-window.APP_VER='20261220144244';
+window.APP_VER='20261223113414';
 window.cfaVerLabel=function(v){v=v||window.APP_VER;if(!/^\d{14}$/.test(v))return '';var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+('0'+k.getUTCHours()).slice(-2)+':'+('0'+k.getUTCMinutes()).slice(-2)};
 window.cfaClearShell=function(){if(!window.caches)return Promise.resolve();return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/vendor\//.test(r.url)}).map(function(r){return c.delete(r)}))})})}))}).catch(function(){})};
 window.cfaGoNew=function(v){try{localStorage.setItem('cfa:upd',v||'1')}catch(e){}var go=function(){location.replace(location.pathname+'?v='+(v||Date.now()))};var p=window.cfaClearShell();if(navigator.serviceWorker){p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(g){return g&&g.update()})}p.then(go,go)};
@@ -799,12 +799,54 @@ const safeName=s=>String(s).replace(/[\\/:*?"<>|]/g,'').slice(0,60)||'대회';
 
 /* ---------- 화면 ---------- */
 let HERO='';
+
+/* 소통게시판: resp/{uid}.voice (본인과 담당자만 읽기)
+   post {id,cat,t,at,cm:[{a:1|0,t,at}],aNew(담당자 안 읽음),rNew(회원 안 읽음)} */
+const VCATS=['활동의 어려움','배정 의견','협의회 발전','기타'];
+const vAt=a=>{if(!a)return '';const m=a.match(/^(\d+)-(\d+)-(\d+)T(\d+:\d+)/);return m?`${+m[2]}/${+m[3]} ${m[4]}`:a};
+const realVoiceUids=()=>Object.keys(resps).filter(u=>!/^sim_/.test(u)&&!profiles[u]?.sample&&(resps[u].voice||[]).length);
+const voiceNew=()=>realVoiceUids().reduce((n,u)=>n+(resps[u].voice||[]).filter(v=>v.aNew!==false).length,0);
+const voiceReplyNew=()=>((resps[me]||{}).voice||[]).filter(v=>v.rNew).length;
+function saveVoice(uid,list){const rr=resps[uid]=resps[uid]||{uid,ev:{}};rr.voice=list;put('resp/'+uid,rr)}
+function vThread(v,admin){
+  const cm=v.cm||[];
+  return `${cm.length?`<div class="vcm">${cm.map(c=>`<div class="vc1 ${c.a?'adm':'mine'}"><b>${c.a?'담당자':(admin?'회원':'나')}</b> <span class="muted">${vAt(c.at)}</span><div class="vtext">${esc(c.t)}</div></div>`).join('')}</div>`:''}
+  <div class="vreply"><textarea id="vr-${esc(admin?v.uid:me)}-${esc(v.id)}" rows="2" placeholder="${admin?'답변을 적으면 이 회원에게만 보여요':'댓글을 더 남길 수 있어요'}"></textarea><button class="sm" data-act="vcomment" data-id="${esc(admin?v.uid:me)}|${esc(v.id)}">${admin?'답변 등록':'댓글 등록'}</button></div>`;
+}
+function vVoiceRef(){
+  hero('💬 할 말 있으면, 담당자에게 직접!','심판 활동의 어려운 점, 배정에 대한 생각, 협의회를 위한 아이디어까지. 담당자만 읽고 답변해 드려요.');
+  const mine=((resps[me]||{}).voice||[]).slice().reverse();
+  if(mine.some(v=>v.rNew))setTimeout(()=>{if(ui.tab!=='voice')return;saveVoice(me,(resps[me].voice||[]).map(v=>v.rNew?{...v,rNew:false}:v))},1500);
+  const cat=ui.vcat||VCATS[0];
+  return `<div class="box vform"><div class="vlock">🔒 이 글은 <b>담당자만</b> 볼 수 있어요. 다른 회원에게는 보이지 않아요.</div>
+  <div class="vcats">${VCATS.map(c=>`<button class="${c===cat?'on':''}" data-act="vcat" data-id="${esc(c)}">${c}</button>`).join('')}</div>
+  <textarea id="vc-t" rows="5" placeholder="내용을 적어 주세요">${esc(ui.vdraft||'')}</textarea>
+  <button class="pri vsend" data-act="vcsend">담당자에게 보내기</button></div>
+  <h3 class="vh">내가 보낸 글 <small>${mine.length}</small></h3>
+  ${mine.length?mine.map(v=>{const nA=(v.cm||[]).filter(c=>c.a).length;return `<div class="box vpost${v.rNew?' vnew':''}"><div class="vtop"><span class="tag vc">${esc(v.cat)}</span><span class="muted">${vAt(v.at)}</span><span class="vst ${v.rNew?'new':nA?'re':''}">${v.rNew?'새 답변':nA?'답변 '+nA+'개':v.aNew===false?'담당자 확인':'확인 전'}</span></div>
+    <div class="vtext">${esc(v.t)}</div>${vThread(v,false)}
+    <button class="sm nv vdel" data-act="vdel" data-id="${esc(v.id)}">${ui.vdelAsk===v.id?'한 번 더 누르면 삭제':'글 삭제'}</button></div>`}).join(''):'<div class="pan">아직 보낸 글이 없어요.</div>'}`;
+}
+function vVoiceAdmin(){
+  const all=[];for(const u of realVoiceUids())for(const v of resps[u].voice)all.push({...v,uid:u});
+  const last=v=>((v.cm||[]).slice(-1)[0]||{}).at||v.at||'';
+  all.sort((a,b)=>(b.aNew!==false)-(a.aNew!==false)||last(b).localeCompare(last(a)));
+  const f=ui.vfilter||'all',L=f==='all'?all:all.filter(v=>v.cat===f);
+  const unseen=all.filter(v=>v.aNew!==false);
+  hero('💬 할 말 있으면, 담당자에게 직접!','회원들이 보낸 글이에요. 담당자만 볼 수 있고, 답변은 그 회원에게만 보여요.','',`<div><b>${all.length}</b><span>전체 글</span></div><div><b>${unseen.length}</b><span>새 글·댓글</span></div><div><b>${all.filter(v=>!(v.cm||[]).some(c=>c.a)).length}</b><span>답변 전</span></div>`);
+  if(unseen.length)setTimeout(()=>{if(ui.tab!=='voice'||ui.view!=='admin')return;const us=new Set(unseen.map(v=>v.uid));for(const u of us)saveVoice(u,(resps[u].voice||[]).map(v=>v.aNew===false?v:{...v,aNew:false}))},2500);
+  const who=u=>{const p=profiles[u]||{};const r=p.rid&&R(p.rid);return r?`${nm(p.rid)} <span class="muted">${r.grade?r.grade+'급':''}</span>`:esc(p.name||'(알 수 없음)')};
+  return `<div class="vcats">${[['all','전체'],...VCATS.map(c=>[c,c])].map(([k,l])=>`<button class="${k===f?'on':''}" data-act="vfilter" data-id="${esc(k)}">${l} <small>${k==='all'?all.length:all.filter(v=>v.cat===k).length}</small></button>`).join('')}</div>
+  ${L.length?L.map(v=>`<div class="box vpost${v.aNew!==false?' vnew':''}"><div class="vtop"><b>${who(v.uid)}</b><span class="tag vc">${esc(v.cat)}</span><span class="muted">${vAt(v.at)}</span>${v.aNew!==false?'<span class="vst new">새 글·댓글</span>':''}</div>
+    <div class="vtext">${esc(v.t)}</div>${vThread(v,true)}</div>`).join(''):'<div class="pan">아직 올라온 글이 없어요.</div>'}`;
+}
+function voiceBanner(){const n=voiceReplyNew();return n?`<div class="nagbox vban"><div><b>💬 소통게시판에 답변이 등록되었어요</b><p>담당자가 내 글에 답변을 남겼어요 (${n}건).</p></div><button class="pri sm" data-tab="voice">답변 보기</button></div>`:''}
 function hero(title,sub,right='',stats='',top=''){HERO=`<div class="in">${top}<div class="hrow"><div><h2>${title}</h2>${sub?`<p class="lead">${sub}</p>`:''}</div>${right?`<div class="hact">${right}</div>`:''}</div>${stats?`<div class="stat">${stats}</div>`:''}</div>`}
 const sx=(n,l)=>`<div><b>${n}</b>${l}</div>`;
 function tabs(){
   const nav=$('#tabs');
   if(mode!=='db'){nav.innerHTML='';return}
-  const list=ui.view==='admin'?[['all','전체 목록'],['cal','캘린더'],['events','대회 관리'],['nat','전국대회'],['refs','심판 명단',joinReqs().length],['board','최종 배정 게시판']]:[['inbox','대회 알림',inboxCount()],['cal','캘린더'],['nat','전국대회',natCount()],['board','최종 배정 게시판',boardCount()],['members','회원 명단'],['me','내 정보']];
+  const list=ui.view==='admin'?[['all','전체 목록'],['cal','캘린더'],['events','대회 관리'],['nat','전국대회'],['refs','심판 명단',joinReqs().length],['board','최종 배정 게시판'],['voice','소통게시판',voiceNew()]]:[['inbox','대회 알림',inboxCount()],['cal','캘린더'],['nat','전국대회',natCount()],['board','최종 배정 게시판',boardCount()],['members','회원 명단'],['voice','소통게시판',voiceReplyNew()],['me','내 정보']];
   if(ui.tab==='all')ui.tab='events';if(!list.some(t=>t[0]===ui.tab))ui.tab=list[0][0];
   const isOn=k=>ui.view==='admin'&&ui.tab==='events'&&(k==='all'||k==='events')?(k==='all')===!ui.ev:ui.tab===k;
   nav.innerHTML=list.map(([k,l,n])=>`<button data-tab="${k}" class="${isOn(k)?'on':''}">${l}${n?`<span class="dot">${n}</span>`:''}</button>`).join('');
@@ -836,6 +878,7 @@ function render(){
     else if(ui.tab==='cal')h=vCal();
     else if(ui.tab==='nat')h=ui.nat&&nats[ui.nat]?vNatAdmin(nats[ui.nat]):vNatList();
     else if(ui.tab==='board')h=vBoard();
+    else if(ui.tab==='voice')h=vVoiceAdmin();
     else h=vRefs();
   }else{
     if(!profiles[me]?.name)h=vProfile(true);
@@ -844,6 +887,7 @@ function render(){
     else if(ui.tab==='cal')h=vCal();
     else if(ui.tab==='nat')h=vNatRef();
     else if(ui.tab==='members')h=vMembers();
+    else if(ui.tab==='voice')h=vVoiceRef();
     else h=vProfile(false);
   }
   const a=document.activeElement,fk=wantFocus||(a&&app.contains(a)?cellKey(a):''),sl=[...app.querySelectorAll('.sh-wrap')].map(x=>x.scrollLeft),sy=scrollY;
@@ -1311,7 +1355,7 @@ function vInbox(){
   const nags=listAll.filter(e=>e.nagAt&&!respOf(e.id,me)&&!closed(e)&&!seenNag(e));
   const urg=listAll.filter(e=>e.urgent&&!respOf(e.id,me)&&!closed(e));
   const one1=list.some(e=>e.id===ui.evOpen);
-  return `${one1?'':urg.map(e=>`<div class="nagbox urgb"><div><b>🚨 긴급 배정 요청</b><p>‘${esc(DN(e))}’ ${esc(dates(e).map(fMD).join(', '))}${e.venue?' · '+esc(e.venue):''}<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> · 가능하면 바로 수락해 주세요.</p></div></div>`).join('')}${(one1?[]:nags).filter(e=>!e.urgent).map(e=>`<div class="nagbox"><div><b>⚠ 응답 독촉</b><p>‘${esc(DN(e))}’ 응답이 아직 없습니다.<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> 전에 수락 · 시간 조정 · 거절 중 하나를 눌러 주세요.</p></div><button class="sm" data-act="nagok" data-id="${esc(e.id)}" data-v="${esc(e.nagAt)}">확인</button></div>`).join('')}${one1?'':`<div class="natf evboard">${BOARDS.map(([k,l])=>{const L2=listAll.filter(e=>inBoard(e,k)),need=L2.filter(e=>!respOf(e.id,me)&&!closed(e)).length;return `<button class="${B===k?'on':''}" data-act="evboard" data-id="${k}">${l}${need?`<span class="bdg">${need}</span>`:''}</button>`}).join('')}</div>`}
+  return `${one1?'':voiceBanner()}${one1?'':urg.map(e=>`<div class="nagbox urgb"><div><b>🚨 긴급 배정 요청</b><p>‘${esc(DN(e))}’ ${esc(dates(e).map(fMD).join(', '))}${e.venue?' · '+esc(e.venue):''}<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> · 가능하면 바로 수락해 주세요.</p></div></div>`).join('')}${(one1?[]:nags).filter(e=>!e.urgent).map(e=>`<div class="nagbox"><div><b>⚠ 응답 독촉</b><p>‘${esc(DN(e))}’ 응답이 아직 없습니다.<br>응답 마감 <b>${esc(fDL(e.deadline))}</b> 전에 수락 · 시간 조정 · 거절 중 하나를 눌러 주세요.</p></div><button class="sm" data-act="nagok" data-id="${esc(e.id)}" data-v="${esc(e.nagAt)}">확인</button></div>`).join('')}${one1?'':`<div class="natf evboard">${BOARDS.map(([k,l])=>{const L2=listAll.filter(e=>inBoard(e,k)),need=L2.filter(e=>!respOf(e.id,me)&&!closed(e)).length;return `<button class="${B===k?'on':''}" data-act="evboard" data-id="${k}">${l}${need?`<span class="bdg">${need}</span>`:''}</button>`}).join('')}</div>`}
   ${list.length?`<div class="list">${(list.some(e=>e.id===ui.evOpen)?list.filter(e=>e.id===ui.evOpen):list).map(vAsk).join('')}</div>`:'<div class="pan">응답할 대회가 없습니다. 새 대회가 올라오면 여기에 표시됩니다.</div>'}
   ${visible().some(e=>e.status==='final')?`<p class="muted" style="margin-top:16px">최종 배정이 나온 대회는 ‘최종 배정 게시판’에서 볼 수 있습니다.</p>`:''}`;
 }
@@ -1380,6 +1424,13 @@ function act(a,id,el){
     case'yr':ui.year=String(+ui.year+(+id));render();break;
     case'pasttog':ui.showPast={...(ui.showPast||{}),[id]:!ui.showPast?.[id]};break;
     case'evboard':ui.evBoard=id;try{localStorage.setItem('cfa:board',id)}catch(x){}break;
+    case'vcat':ui.vdraft=$('#vc-t')?.value??ui.vdraft;ui.vcat=id;break;
+    case'vfilter':ui.vfilter=id;break;
+    case'vcsend':{const t=($('#vc-t')?.value||'').trim();if(!t){toast('내용을 적어 주세요');return}
+      const list=((resps[me]||{}).voice||[]).slice();list.push({id:Date.now().toString(36),cat:ui.vcat||VCATS[0],t,at:nowL(),cm:[],aNew:true});saveVoice(me,list);ui.vdraft='';toast('담당자에게 보냈어요');break}
+    case'vdel':{if(ui.vdelAsk!==id){ui.vdelAsk=id;break}ui.vdelAsk=null;saveVoice(me,((resps[me]||{}).voice||[]).filter(v=>v.id!==id));toast('삭제했어요');break}
+    case'vcomment':{const [u,vid]=id.split('|');const t=($('#vr-'+CSS.escape(u)+'-'+CSS.escape(vid))?.value||'').trim();if(!t){toast('내용을 적어 주세요');return}
+      const isA=ui.view==='admin';saveVoice(u,((resps[u]||{}).voice||[]).map(v=>v.id===vid?{...v,cm:[...(v.cm||[]),{a:isA?1:0,t,at:nowL()}],...(isA?{aNew:false,rNew:true}:{aNew:true,rNew:false})}:v));toast(isA?'답변을 등록했어요. 회원에게 알림이 가요':'댓글을 등록했어요');break}
     case'evtog':if(ui.evOpen===id&&navStack.length&&JSON.parse(navStack[navStack.length-1])[4]===''){if(hasHist)history.back();else goBack();return}ui.evOpen=ui.evOpen===id?null:id;scrollTo(0,0);break;
     case'nattog':if(ui.natOpen===id&&navStack.length&&JSON.parse(navStack[navStack.length-1])[5]===''){if(hasHist)history.back();else goBack();return}ui.natOpen=ui.natOpen===id?null:id;ui.natPick=null;scrollTo(0,0);break;
     case'natpick':if(amSus()){toast('활동 정지 중에는 요청할 수 없어요');return}ui.natPick=id;ui.natDraft=[...natAns(id,me)];break;
